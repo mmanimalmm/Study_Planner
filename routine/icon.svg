@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="루틴온">
+  <rect width="512" height="512" rx="118" fill="#101a22"/>
+  <rect x="52" y="52" width="408" height="408" rx="108" fill="#213c38"/>
+  <path d="M145 270l83 83 151-175" fill="none" stroke="#c8f67c" stroke-linecap="round" stroke-linejoin="round" stroke-width="43"/>
+  <circle cx="370" cy="135" r="20" fill="#a0e5c0"/>
+</svg>
