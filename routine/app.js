@@ -367,6 +367,34 @@ if(error)throw error;
 $('password').value='';status('로그인 성공 · 클라우드 기록 확인 중…');
 }catch(e){status('로그인 실패: '+e.message,true)}finally{btn.disabled=false}
 });
+$('forgotPassword').onclick=async()=>{
+if(!cloud.client){status('Supabase 연결이 준비되지 않았어.',true);return}
+const email=$('email').value.trim();
+if(!email){status('먼저 이메일 주소를 입력해 줘.',true);$('email').focus();return}
+$('forgotPassword').disabled=true;
+try{
+const {error}=await cloud.client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+if(error)throw error;
+status('입력한 이메일로 비밀번호 복구 메일을 요청했어. 메일함과 스팸함을 확인해 줘.');
+}catch(e){status('복구 메일 요청 실패: '+e.message,true)}
+finally{$('forgotPassword').disabled=false}
+};
+$('recoveryForm').addEventListener('submit',async e=>{
+e.preventDefault();
+if(!cloud.client){status('Supabase 연결을 확인해 줘.',true);return}
+const password=$('newPassword').value;
+if(password.length<8){status('새 비밀번호는 8자 이상 입력해 줘.',true);return}
+const button=$('recoveryForm').querySelector('button');
+button.disabled=true;
+try{
+const {error}=await cloud.client.auth.updateUser({password});
+if(error)throw error;
+$('newPassword').value='';
+$('recoveryPanel').classList.add('hidden');
+status('✓ 비밀번호가 변경됐어. 기존 계정으로 계속 사용할 수 있어.');
+}catch(e){status('비밀번호 변경 실패: '+e.message,true)}
+finally{button.disabled=false}
+});
 $('signup').onclick=async()=>{
 if(!cloud.client){status('Supabase 라이브러리를 불러오지 못했어.',true);return}
 const email=$('email').value.trim(),password=$('password').value;
@@ -405,6 +433,7 @@ try{
 if(window.supabase?.createClient){
 cloud.client=window.supabase.createClient(URL,PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
 cloud.client.auth.onAuthStateChange((event,session)=>{
+if(event==='PASSWORD_RECOVERY')setTimeout(()=>{show('settings');$('recoveryPanel').classList.remove('hidden');status('복구 링크 확인 완료. 아래에서 새로운 비밀번호를 설정해 줘.');},0);
 if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))setTimeout(()=>sessionChanged(session),0);
 });
 status('클라우드 연결 준비 완료. 계정을 로그인하면 기록을 가져올 수 있어.');
