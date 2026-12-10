@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a22">
+<meta name="description" content="운동, 집안일, 공부, 게임, 수면을 하나의 루틴으로 관리하는 나만의 생활 플래너">
+<meta name="referrer" content="no-referrer">
+<title>루틴온 — 나의 하루 플래너</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./styles.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
+<script defer src="./app.js?v=1"></script>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">↗</div><div><div class="brand-title">루틴온<span>.</span></div><div class="brand-sub">매일을 다시 내 편으로</div></div></div>
+  <button class="icon-button" id="headerSettings" title="설정 · 계정" aria-label="설정 및 계정">⚙</button>
+</header>
+<main id="main">
+<section class="view" id="view-today" aria-labelledby="todayHeading">
+  <div class="datebar">
+    <div><p class="eyebrow">MY DAILY ROUTINE</p><h1 id="todayHeading">오늘도, 조금씩.</h1><p class="muted" id="todayCaption">하루를 바꾸는 작은 완료 표시</p></div>
+    <button class="today-pill" id="jumpToday">오늘</button>
+  </div>
+  <div class="date-controls"><button id="prevDate" aria-label="이전 날짜">‹</button><input id="dateInput" type="date" aria-label="기록 날짜"><button id="nextDate" aria-label="다음 날짜">›</button></div>
+  <section class="overview" aria-label="오늘의 진도">
+    <div class="ring" id="progressRing"><div><strong id="progressPercent">0%</strong><span>오늘의 달성률</span></div></div>
+    <div class="overview-details"><span class="tag">오늘의 한 걸음</span><h2 id="progressTitle">어제보다 한 가지 더</h2><p id="progressText">오늘의 목표를 하나씩 체크해 봐.</p><div class="mini-progress"><span id="progressBar"></span></div><p id="progressRatio">0 / 5 완료</p></div>
+  </section>
+  <div class="section-heading"><h2>오늘의 루틴</h2><span id="scheduleTag">계획 확인 중</span></div>
+  <section class="task-card" id="gymCard">
+    <div class="task-head"><div class="task-icon gym">▣</div><div class="task-title"><div class="task-kicker" id="gymSchedule">운동</div><h3>헬스장 · 웨이트 + 걷기</h3><p>무리하지 않고 다시 시작하기</p></div><label class="switch-check"><input type="checkbox" id="gymDone"><span>완료</span></label></div>
+    <div class="task-body">
+      <div class="field-grid"><label>유산소 걷기 <span>분</span><input type="number" id="cardioMinutes" min="0" max="240" step="1" inputmode="numeric" placeholder="15"></label><label>운동 메모 <span>선택</span><input type="text" id="gymMemo" maxlength="100" placeholder="오늘의 컨디션 등"></label></div>
+      <details id="gymDetails"><summary>웨이트 머신 기록하기 <span>▾</span></summary><div class="exercise-list" id="exerciseList"></div><p class="tiny-note">무게는 선택 사항이야. 운동 기록은 이 날짜에만 저장돼.</p></details>
+    </div>
+  </section>
+  <section class="task-card">
+    <div class="task-head"><div class="task-icon chore">⌂</div><div class="task-title"><div class="task-kicker">하루 하나</div><h3>집안일 한 가지</h3><p>작은 집안일 하나만 완료해도 성공</p></div><label class="switch-check"><input type="checkbox" id="choreDone"><span>완료</span></label></div>
+    <div class="task-body"><label class="input-label" for="choreText">오늘 할 일</label><input class="full-input" type="text" id="choreText" maxlength="100" list="choreSuggestions" placeholder="예: 설거지, 쓰레기 버리기, 빨래 개기"><datalist id="choreSuggestions"><option value="설거지"><option value="쓰레기 버리기"><option value="빨래 개기"><option value="청소기 돌리기"><option value="화장실 정리"></datalist></div>
+  </section>
+  <section class="task-card" id="studyCard">
+    <div class="task-head"><div class="task-icon study">{ }</div><div class="task-title"><div class="task-kicker" id="studySchedule">학습</div><h3>Python · 성장 기록</h3><p>운동 없는 날은 20~30분부터</p></div><label class="switch-check"><input type="checkbox" id="studyDone"><span>완료</span></label></div>
+    <div class="task-body"><div class="field-grid"><label>공부한 시간 <span>분</span><input type="number" id="studyMinutes" min="0" max="1440" step="5" inputmode="numeric" placeholder="30"></label><label>공부한 내용 <span>선택</span><input type="text" id="studyTopic" maxlength="100" placeholder="예: Day 2 f-string"></label></div><a class="secondary-link" href="../" target="_blank" rel="noopener noreferrer">Study Planner 열기 ↗</a></div>
+  </section>
+  <section class="task-card">
+    <div class="task-head"><div class="task-icon game">◈</div><div class="task-title"><div class="task-kicker">즐기는 시간도 계획적으로</div><h3>게임 · 22:00–23:00</h3><p>게임을 즐기되 23시에는 마무리</p></div><label class="switch-check"><input type="checkbox" id="gameDone"><span>기록</span></label></div>
+    <div class="task-body"><div class="field-grid"><label>실제 시작 <span>시각</span><input type="time" id="gameStart"></label><label>실제 종료 <span>시각</span><input type="time" id="gameEnd"></label></div><p class="feedback" id="gameFeedback">종료 시각을 기록하면 23시 목표를 확인해줄게.</p></div>
+  </section>
+  <section class="task-card">
+    <div class="task-head"><div class="task-icon sleep">☾</div><div class="task-title"><div class="task-kicker">내일의 에너지를 위해</div><h3>수면 · 23:30 취침 목표</h3><p>기상 목표 06:50–07:10</p></div><label class="switch-check"><input type="checkbox" id="sleepDone"><span>기록</span></label></div>
+    <div class="task-body"><div class="field-grid"><label>잠자리에 든 시각 <span>실제</span><input type="time" id="bedtime"></label><label>다음 날 일어난 시각 <span>실제</span><input type="time" id="wakeTime"></label></div><p class="feedback" id="sleepFeedback">두 시각을 기록하면 누워 있었던 시간을 계산해줄게. 실제 수면시간과는 다를 수 있어.</p></div>
+  </section>
+  <p class="save-status" id="saveStatus" role="status" aria-live="polite">이 기기에 자동 저장됩니다.</p>
+</section>
+<section class="view hidden" id="view-week" aria-labelledby="weekHeading">
+  <p class="eyebrow">WEEKLY ROUTINE</p><h1 id="weekHeading">이번 주의 흐름</h1><p class="muted">완벽한 일주일보다 돌아올 수 있는 일주일.</p>
+  <div class="week-switch"><button id="prevWeek" aria-label="이전 주">‹</button><strong id="weekRange">이번 주</strong><button id="nextWeek" aria-label="다음 주">›</button></div>
+  <div id="weekCards" class="week-cards"></div>
+  <div class="insight-card"><h2>이번 주 완료 횟수</h2><div id="weekSummary" class="summary-grid"></div></div>
+  <div class="insight-card"><h2>요일별 추천 계획</h2><p>월·목·일: 운동 / 수·금: Python / 화: 교회·회복 / 토: 휴식</p><p class="tiny-note">추천 계획일 뿐이야. 실제 운동이나 공부는 다른 요일에도 자유롭게 기록할 수 있어.</p></div>
+</section>
+<section class="view hidden" id="view-stats" aria-labelledby="statsHeading">
+  <p class="eyebrow">YOUR PROGRESS</p><h1 id="statsHeading">작은 변화의 기록</h1><p class="muted">최근 14일간의 기록을 확인해 봐.</p>
+  <div id="statsCards" class="stat-grid"></div><div class="insight-card"><h2>최근 14일 달성률</h2><div id="statsBars" class="bar-chart"></div><p class="tiny-note">체크한 운동·집안일·공부·게임·수면 기록을 기준으로 계산해. 기록하지 않은 날짜는 0%로 표시돼.</p></div>
+</section>
+<section class="view hidden" id="view-settings" aria-labelledby="settingsHeading">
+  <p class="eyebrow">SETTINGS & ACCOUNT</p><h1 id="settingsHeading">설정과 데이터</h1><p class="muted">이 기기에 우선 저장되며, 계정 연결 후 Supabase로 동기화할 수 있어.</p>
+  <div class="insight-card"><h2>Supabase 클라우드 동기화</h2><p id="cloudStatus" class="cloud-status" role="status" aria-live="polite">계정 연결 상태 확인 중…</p>
+    <form id="loginForm" class="auth-form">
+      <label>이메일<input id="email" type="email" autocomplete="email" required placeholder="example@email.com"></label>
+      <label>비밀번호<input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="비밀번호"></label>
+      <div class="button-pair"><button class="primary-btn" type="submit">기존 계정 로그인</button><button class="ghost-btn" id="signup" type="button">새 계정 가입</button></div>
+      <p class="tiny-note">기존 Study Planner에서 가입한 Supabase 계정으로 로그인해도 돼. 회원가입 메일의 링크가 이 앱으로 돌아오려면 Supabase Redirect URL 추가 설정이 필요할 수 있어.</p>
+    </form>
+    <div id="accountPanel" class="hidden">
+      <p>연결된 계정 <strong id="accountEmail"></strong></p>
+      <div id="syncDecision" class="hidden">
+        <p id="syncDecisionText" class="muted"></p>
+        <div class="action-stack"><button id="downloadCloud" class="primary-btn" type="button">클라우드 기록 가져오기</button><button id="uploadCloud" class="ghost-btn" type="button">이 기기 기록 클라우드에 올리기</button></div>
+        <p class="tiny-note">두 기기의 데이터가 다르면 자동으로 덮어쓰지 않아. 가져올 때 현재 기기 기록은 먼저 자동 백업해.</p>
+      </div>
+      <div id="syncConnected" class="hidden"><p class="success-line">● 자동 동기화 연결됨</p><button id="syncNow" class="ghost-btn" type="button">지금 동기화</button></div>
+      <button id="signOut" class="text-btn" type="button">로그아웃</button>
+      <p class="tiny-note">공용 PC에서는 로그아웃 후 사이트 데이터를 정리해 줘. 로그아웃만으로 기기 안의 일지 데이터가 지워지지는 않아.</p>
+    </div>
+    <details><summary>클라우드 연결이 안 된다면?</summary><p class="tiny-note">Supabase SQL Editor에서 <a href="./supabase-setup.sql" target="_blank" rel="noopener noreferrer">루틴용 테이블 생성 SQL</a>을 실행해야 해. Study Planner 테이블과 분리되어 있어. 데이터베이스 준비 전에도 이 기기에서 오프라인으로 기록할 수 있어.</p></details>
+  </div>
+  <div class="insight-card"><h2>백업 · 관리</h2><p>루틴 기록을 JSON으로 내려받아 보관하거나 복원할 수 있어.</p><div class="button-pair"><button id="backup" class="ghost-btn" type="button">JSON 백업</button><button id="restoreButton" class="ghost-btn" type="button">JSON 가져오기</button></div><input type="file" id="restoreFile" accept=".json,application/json" hidden><p class="tiny-note">JSON 가져오기는 현재 기기 기록을 교체해. 교체 전에 자동으로 백업 파일을 내려받아.</p></div>
+  <div class="insight-card"><h2>홈 화면에 설치</h2><p>브라우저 메뉴에서 '홈 화면에 추가'를 선택하면 앱처럼 실행할 수 있어.</p><button class="primary-btn hidden" id="installApp" type="button">앱 설치</button><p class="tiny-note">지원되는 브라우저에서는 설치 버튼이 나타나. iPhone에서는 Safari의 공유 버튼 → 홈 화면에 추가.</p></div>
+  <div class="insight-card"><h2>정보</h2><p>루틴온 MVP 1.0 · 생활 기록 전용 PWA</p><p class="tiny-note">이 앱은 기존 Study Planner 학습 데이터를 읽거나 수정하지 않아. 기록에 비밀번호, 의료정보, 회사 내부 자료 등 민감한 내용은 입력하지 않는 것을 권장해.</p></div>
+</section>
+</main>
+<nav class="bottom-nav" aria-label="주 메뉴"><button data-view="today" class="active"><span>◉</span>오늘</button><button data-view="week"><span>▦</span>주간</button><button data-view="stats"><span>▥</span>통계</button><button data-view="settings"><span>⚙</span>설정</button></nav>
+</div>
+</body>
+</html>
