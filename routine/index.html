@@ -74,10 +74,10 @@
     <form id="loginForm" class="auth-form">
       <label>이메일<input id="email" type="email" autocomplete="email" required placeholder="example@email.com"></label>
       <label>비밀번호<input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="비밀번호"></label>
-      <div class="button-pair"><button class="primary-btn" type="submit">기존 계정 로그인</button><button class="ghost-btn" id="signup" type="button">새 계정 가입</button></div>
+      <div class="button-pair"><button class="primary-btn" type="submit">기존 계정 로그인</button><button class="ghost-btn" id="signup" type="button">새 계정 가입</button><button class="ghost-btn" id="forgotPassword" type="button">비밀번호 재설정 메일 받기</button></div>
       <p class="tiny-note">기존 Study Planner에서 가입한 Supabase 계정으로 로그인해도 돼. 회원가입 메일의 링크가 이 앱으로 돌아오려면 Supabase Redirect URL 추가 설정이 필요할 수 있어.</p>
     </form>
-    <div id="accountPanel" class="hidden">
+    <div id="recoveryPanel" class="insight-card hidden" style="margin:12px 0"><h2>새 비밀번호 설정</h2><p>복구 이메일의 링크로 들어왔어. 새로운 비밀번호를 입력해 줘.</p><form id="recoveryForm" class="auth-form"><label>새 비밀번호<input type="password" id="newPassword" minlength="8" autocomplete="new-password" placeholder="8자 이상" required></label><button class="primary-btn" type="submit">비밀번호 변경</button></form></div><div id="accountPanel" class="hidden">
       <p>연결된 계정 <strong id="accountEmail"></strong></p>
       <div id="syncDecision" class="hidden">
         <p id="syncDecisionText" class="muted"></p>
