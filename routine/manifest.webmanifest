@@ -1,7 +1,7 @@
 {
   "name": "루틴온 — 나의 하루 플래너",
   "short_name": "루틴온",
-  "description": "운동·집안일·공부·게임·수면을 관리하는 생활 루틴 PWA",
+  "description": "운동·집안일·Python·영단어·게임·수면을 관리하는 생활 루틴 PWA",
   "lang": "ko",
   "id": "./",
   "start_url": "./",
