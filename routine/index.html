@@ -13,9 +13,9 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=4">
+<link rel="stylesheet" href="./styles.css?v=5">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
-<script defer src="./app.js?v=3"></script>
+<script defer src="./app.js?v=4"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -36,10 +36,10 @@
   </section>
   <div class="section-heading"><h2>오늘의 루틴</h2><span id="scheduleTag">계획 확인 중</span></div>
   <section class="task-card" id="gymCard">
-    <div class="task-head"><div class="task-icon gym">▣</div><div class="task-title"><div class="task-kicker" id="gymSchedule">운동</div><h3>헬스장 · 웨이트 + 걷기</h3><p>무리하지 않고 다시 시작하기</p></div><label class="switch-check"><input type="checkbox" id="gymDone"><span>완료</span></label></div>
+    <div class="task-head"><div class="task-icon gym">▣</div><div class="task-title"><div class="task-kicker" id="gymSchedule">운동</div><h3 id="gymTitle">오늘의 운동</h3><p id="gymSubtitle">부위별 추천 운동 확인하기</p></div><label class="switch-check"><input type="checkbox" id="gymDone"><span>완료</span></label></div>
     <div class="task-body">
       <div class="field-grid"><label>유산소 걷기 <span>분</span><input type="number" id="cardioMinutes" min="0" max="240" step="1" inputmode="numeric" placeholder="15"></label><label>운동 메모 <span>선택</span><input type="text" id="gymMemo" maxlength="100" placeholder="오늘의 컨디션 등"></label></div>
-      <details id="gymDetails"><summary>웨이트 머신 기록하기 <span>▾</span></summary><div class="exercise-list" id="exerciseList"></div><p class="tiny-note">무게는 선택 사항이야. 운동 기록은 이 날짜에만 저장돼.</p></details>
+      <details id="gymDetails"><summary>요일별 운동 · 세트/횟수/중량 기록 ▾</summary><p id="workoutPlanNote" class="tiny-note"></p><p id="workoutPlanCaption" class="tiny-note"></p><div class="exercise-list" id="exerciseList"></div><button type="button" id="applyWorkoutPreset" class="ghost-btn workout-apply">이 날짜 추천 운동 불러오기</button><p class="tiny-note">중량(kg)은 선택 입력이야. 과거 기록은 자동으로 덮어쓰지 않고, 기존 날짜에 추천 운동을 적용할 때만 변경돼.</p></details>
     </div>
   </section>
   <section class="task-card">
@@ -69,7 +69,7 @@
   <div class="week-switch"><button id="prevWeek" aria-label="이전 주">‹</button><strong id="weekRange">이번 주</strong><button id="nextWeek" aria-label="다음 주">›</button></div>
   <div id="weekCards" class="week-cards"></div>
   <div class="insight-card"><h2>이번 주 완료 횟수</h2><div id="weekSummary" class="summary-grid"></div></div>
-  <div class="insight-card"><h2>요일별 추천 계획</h2><p>월·목·일: 운동 / 수·금: Python / 화: 교회·회복 / 토: 휴식</p><p class="tiny-note">추천 계획일 뿐이야. 실제 운동이나 공부는 다른 요일에도 자유롭게 기록할 수 있어.</p></div>
+  <div class="insight-card"><h2>요일별 추천 계획</h2><div class="workout-week-plan"><p><strong>월</strong> 가슴·삼두 A / <strong>목</strong> 가슴·삼두 B</p><p><strong>화</strong> 등·이두 A / <strong>금</strong> 등·이두 B</p><p><strong>수</strong> 어깨·하체 A / <strong>일</strong> 어깨·하체 B</p><p><strong>토</strong> 휴식·가벼운 산책</p></div><p class="tiny-note">복귀 첫 2주는 주 3회부터 시작해 몸 상태를 보며 횟수를 늘려. 화요일 교회 일정과 수·금 Python 학습은 필요에 따라 조절해도 돼.</p></div>
 </section>
 <section class="view hidden" id="view-stats" aria-labelledby="statsHeading">
   <p class="eyebrow">YOUR PROGRESS</p><h1 id="statsHeading">작은 변화의 기록</h1><p class="muted">최근 14일간의 기록을 확인해 봐.</p>
