@@ -4,8 +4,8 @@
 const URL='https://rrjrtcpfluzahtaelwna.supabase.co';
 const PUBLIC_KEY='sb_publishable_mKRYWFWh5Eb1R9FvW1ADVw_FIA8cYeW';
 const KEY='routine-on-v1',PENDING_KEY='routine-on-pending-v1';
-const fields=['gym','chore','study','game','sleep'];
-const labels={gym:'헬스장',chore:'집안일',study:'Python',game:'게임',sleep:'수면'};
+const fields=['gym','chore','study','vocab','game','sleep'];
+const labels={gym:'헬스장',chore:'집안일',study:'Python',vocab:'말해보카',game:'게임',sleep:'수면'};
 const machines=['레그프레스','체스트프레스','랫풀다운','시티드 로우'];
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -14,7 +14,7 @@ const fromKey=key=>new Date(key+'T12:00:00');
 const addDays=(key,n)=>{const d=fromKey(key);d.setDate(d.getDate()+n);return dateKey(d)};
 const todayKey=()=>dateKey(new Date());
 const clone=x=>JSON.parse(JSON.stringify(x));
-const base=()=>({gym:{done:false,cardio:15,memo:'',exercises:machines.map(name=>({name,sets:2,reps:10,kg:''}))},chore:{done:false,text:''},study:{done:false,minutes:'',topic:''},game:{done:false,start:'',end:''},sleep:{done:false,bed:'',wake:''}});
+const base=()=>({gym:{done:false,cardio:15,memo:'',exercises:machines.map(name=>({name,sets:2,reps:10,kg:''}))},chore:{done:false,text:''},study:{done:false,minutes:'',topic:''},vocab:{done:false,minutes:''},game:{done:false,start:'',end:''},sleep:{done:false,bed:'',wake:''}});
 function load(){
 try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return x&&x.records&&typeof x.records==='object'&&!Array.isArray(x.records)?x.records:{}}catch(_){return {}}
 }
@@ -42,7 +42,7 @@ pending.add(selected);saveLocal();updateProgress();updateFeedback();schedulePush
 function plan(day){
 const w=fromKey(day).getDay();return {gym:[0,1,4].includes(w),study:[3,5].includes(w),church:w===2}
 }
-function targets(day){const p=plan(day);return ['chore','game','sleep',...(p.gym?['gym']:[]),...(p.study?['study']:[])]}
+function targets(day){const p=plan(day);return ['chore','vocab','game','sleep',...(p.gym?['gym']:[]),...(p.study?['study']:[])]}
 function completion(day){const t=targets(day),r=entry(day);return {done:t.filter(k=>!!r[k]?.done).length,total:t.length}}
 function minutes(time){
 if(!/^\d{2}:\d{2}$/.test(time||''))return null;
@@ -105,7 +105,7 @@ $('studySchedule').textContent=p.study?'오늘의 주요 목표':'선택 공부'
 for(const k of fields)$(k+'Done').checked=!!r[k]?.done;
 for(const [id,val] of [
 ['cardioMinutes',r.gym?.cardio??15],['gymMemo',r.gym?.memo],['choreText',r.chore?.text],
-['studyMinutes',r.study?.minutes],['studyTopic',r.study?.topic],
+['studyMinutes',r.study?.minutes],['studyTopic',r.study?.topic],['vocabMinutes',r.vocab?.minutes],
 ['gameStart',r.game?.start],['gameEnd',r.game?.end],['bedtime',r.sleep?.bed],['wakeTime',r.sleep?.wake]
 ])setValue(id,val);
 renderMachines();updateProgress();updateFeedback();
@@ -153,7 +153,7 @@ const minutesTotal=rs.reduce((n,x)=>n+(Number(x.study?.minutes)||0),0);
 const endings=rs.filter(x=>x.game?.end);
 const bedtime=rs.map(x=>sleepSpan(x.sleep?.bed,x.sleep?.wake)).filter(x=>x!==null);
 const avg=bedtime.length?Math.round(bedtime.reduce((a,b)=>a+b,0)/bedtime.length):null;
-const list=[['헬스장 방문',total('gym')+'회','최근 14일'],['Python 공부',minutesTotal+'분',total('study')+'일 완료'],['게임 23시 내 종료',endings.filter(x=>gameOnTime(x.game.end)).length+' / '+endings.length,'종료 시각 기록 기준'],['평균 잠자리 시간',avg===null?'기록 없음':Math.floor(avg/60)+'시간 '+(avg%60)+'분','실제 수면시간 아님']];
+const list=[['헬스장 방문',total('gym')+'회','최근 14일'],['Python 공부',minutesTotal+'분',total('study')+'일 완료'],['말해보카 공부',total('vocab')+'일','총 '+rs.reduce((n,x)=>n+(Number(x.vocab?.minutes)||0),0)+'분 기록'],['게임 23시 내 종료',endings.filter(x=>gameOnTime(x.game.end)).length+' / '+endings.length,'종료 시각 기록 기준'],['평균 잠자리 시간',avg===null?'기록 없음':Math.floor(avg/60)+'시간 '+(avg%60)+'분','실제 수면시간 아님']];
 const cards=$('statsCards');cards.replaceChildren();
 for(const [title,value,note] of list){
 const div=document.createElement('div');div.className='stat-card';
@@ -171,12 +171,12 @@ const label=document.createElement('span');label.textContent=fromKey(day).getDat
 for(const k of fields)$(k+'Done').addEventListener('change',e=>edit(k,'done',e.target.checked));
 for(const [id,part,field] of [
 ['cardioMinutes','gym','cardio'],['gymMemo','gym','memo'],['choreText','chore','text'],
-['studyMinutes','study','minutes'],['studyTopic','study','topic'],['gameStart','game','start'],
+['studyMinutes','study','minutes'],['studyTopic','study','topic'],['vocabMinutes','vocab','minutes'],['gameStart','game','start'],
 ['gameEnd','game','end'],['bedtime','sleep','bed'],['wakeTime','sleep','wake']
 ]){
 $(id).addEventListener('input',e=>{
 let v=e.target.value;
-if(id==='cardioMinutes'||id==='studyMinutes')v=v===''?'':Math.max(0,Math.min(1440,Number(v)||0));
+if(id==='cardioMinutes'||id==='studyMinutes'||id==='vocabMinutes')v=v===''?'':Math.max(0,Math.min(1440,Number(v)||0));
 edit(part,field,v);
 });
 }
@@ -190,9 +190,9 @@ $('headerSettings').onclick=()=>show('settings');
 
 function backup(){
 const data=JSON.stringify({app:'RoutineOn',version:1,exportedAt:new Date().toISOString(),records},null,2);
-const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob);
+const blob=new Blob([data],{type:'application/json'}),url=window.URL.createObjectURL(blob);
 const a=document.createElement('a');a.href=url;a.download='routine-on-backup-'+todayKey()+'.json';
-document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+document.body.append(a);a.click();a.remove();setTimeout(()=>window.URL.revokeObjectURL(url),2000);
 }
 $('backup').onclick=()=>{backup();status('루틴 기록을 JSON으로 백업했어.')};
 $('restoreButton').onclick=()=>$('restoreFile').click();
