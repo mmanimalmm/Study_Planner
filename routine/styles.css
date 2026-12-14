@@ -41,3 +41,16 @@
   }
   .time-grid input[type="time"]::-webkit-datetime-edit{min-width:0}
 }
+
+/* Weekly A/B split workout controls: keep labels and actions readable in mobile PWA. */
+.workout-apply{display:block;margin-top:14px;width:100%}
+.workout-week-plan p{margin:7px 0;font-size:12px}
+.workout-week-plan strong{color:var(--accent)}
+.exercise-row label{min-width:0;overflow-wrap:anywhere}
+.exercise-row input{max-width:100%}
+#workoutPlanNote{line-height:1.75;margin:10px 0 5px}
+#workoutPlanCaption{margin:4px 0 12px}
+@media(max-width:420px){
+  .exercise-row{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,.66fr));gap:5px}
+  .exercise-row .exercise-input{padding:8px 3px;font-size:11px}
+}
