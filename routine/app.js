@@ -6,7 +6,29 @@ const PUBLIC_KEY='sb_publishable_mKRYWFWh5Eb1R9FvW1ADVw_FIA8cYeW';
 const KEY='routine-on-v1',PENDING_KEY='routine-on-pending-v1';
 const fields=['gym','chore','study','vocab','game','sleep'];
 const labels={gym:'헬스장',chore:'집안일',study:'Python',vocab:'말해보카',game:'게임',sleep:'수면'};
-const machines=['레그프레스','체스트프레스','랫풀다운','시티드 로우'];
+/* 0=Sunday ... 6=Saturday. Sets and reps are gentle return-to-training targets, not 1RM prescriptions. */
+const workoutPresets={
+  0:{title:'어깨 + 하체 B',short:'어깨·하체 B',note:'가벼운 스쿼트는 자세가 안정적일 때만. 어깨 프레스는 무리하지 말고, 몸 상태에 따라 레그프레스로 대체해.',items:[
+    ['스쿼트 (가벼운 자세 연습)',2,8],['레그 컬',2,12],['숄더프레스 머신',2,10],['사이드 레터럴 레이즈',2,12],['리버스 펙덱 (어깨 후면)',2,12]
+  ]},
+  1:{title:'가슴 + 삼두 A',short:'가슴·삼두 A',note:'벤치프레스를 먼저 수행하고, 펙덱은 가슴 마무리 운동으로 사용해. 모든 세트에서 3회 정도 여유를 남겨.',items:[
+    ['벤치프레스',2,8],['인클라인 덤벨 프레스',2,10],['펙덱 플라이 (가슴 모으는 머신)',2,12],['케이블 로프 푸시다운 (삼두)',2,12]
+  ]},
+  2:{title:'등 + 이두 A',short:'등·이두 A',note:'어시스트 풀업은 보조 무게를 충분히 써도 좋아. 수직 당기기와 수평 당기기를 나눠 실시해.',items:[
+    ['어시스트 풀업',2,8],['랫풀다운',2,10],['시티드 로우',2,10],['덤벨 컬',2,12]
+  ]},
+  3:{title:'어깨 + 하체 A',short:'어깨·하체 A',note:'레그프레스와 레그 컬로 하체를 먼저 준비하고, 숄더프레스는 목요일 가슴 운동에 지장 없게 가볍게.',items:[
+    ['레그프레스',2,10],['레그 컬',2,12],['덤벨 숄더프레스',2,10],['사이드 레터럴 레이즈',2,12],['리버스 펙덱 (어깨 후면)',2,12]
+  ]},
+  4:{title:'가슴 + 삼두 B',short:'가슴·삼두 B',note:'머신과 덤벨을 번갈아 사용해. 전날 어깨가 피곤하면 프레스 중량이나 세트를 줄여.',items:[
+    ['체스트 프레스 머신',2,10],['덤벨 벤치프레스',2,10],['펙덱 플라이 (가슴 모으는 머신)',2,12],['케이블 로프 푸시다운 (삼두)',2,12]
+  ]},
+  5:{title:'등 + 이두 B',short:'등·이두 B',note:'롱풀은 앉아서 케이블을 당기는 로우 동작이야. 시티드 로우와 비슷해서 서로 다른 요일에 배치했어.',items:[
+    ['랫풀다운',2,10],['롱풀 (시티드 케이블 로우)',2,10],['어시스트 풀업',2,8],['해머 컬',2,12]
+  ]}
+};
+const workoutForDay=day=>workoutPresets[fromKey(day).getDay()]||null;
+const presetExercises=day=>(workoutForDay(day)?.items||[]).map(([name,sets,reps])=>({name,sets,reps,kg:''}));
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const dateKey=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
@@ -14,7 +36,7 @@ const fromKey=key=>new Date(key+'T12:00:00');
 const addDays=(key,n)=>{const d=fromKey(key);d.setDate(d.getDate()+n);return dateKey(d)};
 const todayKey=()=>dateKey(new Date());
 const clone=x=>JSON.parse(JSON.stringify(x));
-const base=()=>({gym:{done:false,cardio:15,memo:'',exercises:machines.map(name=>({name,sets:2,reps:10,kg:''}))},chore:{done:false,text:''},study:{done:false,minutes:'',topic:''},vocab:{done:false,minutes:''},game:{done:false,start:'',end:''},sleep:{done:false,bed:'',wake:''}});
+const base=(day=todayKey())=>({gym:{done:false,cardio:15,memo:'',exercises:presetExercises(day)},chore:{done:false,text:''},study:{done:false,minutes:'',topic:''},vocab:{done:false,minutes:''},game:{done:false,start:'',end:''},sleep:{done:false,bed:'',wake:''}});
 function load(){
 try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return x&&x.records&&typeof x.records==='object'&&!Array.isArray(x.records)?x.records:{}}catch(_){return {}}
 }
@@ -25,7 +47,7 @@ let selected=todayKey(),weekBase=selected,deferredInstall=null;
 const cloud={client:null,user:null,connected:false,loading:false,saving:false,unavailable:false,remote:new Map(),timer:null};
 const equal=(a,b)=>stable(a)===stable(b);
 function stable(x){if(Array.isArray(x))return '['+x.map(stable).join(',')+']';if(x&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}';return JSON.stringify(x)}
-function entry(day=selected){return records[day]||base()}
+function entry(day=selected){return records[day]||base(day)}
 function saveLocal(){
 try{localStorage.setItem(KEY,JSON.stringify({version:1,records}));localStorage.setItem(PENDING_KEY,JSON.stringify([...pending]));$('saveStatus').textContent=cloud.connected?'기기에 저장됨 · 클라우드 저장 대기 중':'이 기기에 자동 저장했어.';return true}catch(_){$('saveStatus').textContent='브라우저 저장 실패 · 저장 공간이나 권한을 확인해 줘.';return false}
 }
@@ -34,13 +56,13 @@ $('cloudStatus').textContent=message;$('cloudStatus').classList.toggle('error',e
 $('saveStatus').textContent=cloud.connected?'기기 저장 · 클라우드 동기화 사용 중':'기기에 자동 저장 · 클라우드 '+(error?'확인 필요':'선택 사항');
 }
 function edit(section,field,value){
-if(!records[selected])records[selected]=base();
-if(!records[selected][section])records[selected][section]=base()[section];
+if(!records[selected])records[selected]=base(selected);
+if(!records[selected][section])records[selected][section]=base(selected)[section];
 records[selected][section][field]=value;
 pending.add(selected);saveLocal();updateProgress();updateFeedback();schedulePush();
 }
 function plan(day){
-const w=fromKey(day).getDay();return {gym:[0,1,4].includes(w),study:[3,5].includes(w),church:w===2}
+const w=fromKey(day).getDay();return {gym:w!==6,study:[3,5].includes(w),church:w===2}
 }
 function targets(day){const p=plan(day);return ['chore','vocab','game','sleep',...(p.gym?['gym']:[]),...(p.study?['study']:[])]}
 function completion(day){const t=targets(day),r=entry(day);return {done:t.filter(k=>!!r[k]?.done).length,total:t.length}}
@@ -76,7 +98,17 @@ else feedback('sleepFeedback',r.sleep?.bed||r.sleep?.wake?'취침 시각과 다�
 function setValue(id,value){$(id).value=value===undefined||value===null?'':value}
 function renderMachines(){
 const root=$('exerciseList');root.replaceChildren();
-const data=entry().gym?.exercises||base().gym.exercises;
+const preset=workoutForDay(selected);
+const saved=records[selected]?.gym?.exercises;
+const data=Array.isArray(saved)?saved:presetExercises(selected);
+$('workoutPlanNote').textContent=preset
+  ?preset.note+' · 첫 2주는 종목당 2세트씩, 세트마다 2~4회 더 할 수 있는 무게로 시작해.'
+  :'토요일은 회복일이야. 가벼운 산책이나 휴식을 추천해.';
+$('workoutPlanCaption').textContent=preset
+  ?(Array.isArray(saved)?'이 날짜에 저장된 종목이야. 추천 운동과 다르면 버튼으로 바꿀 수 있어.':'요일별 추천 '+data.length+'종목 · 목표 횟수는 직접 수정할 수 있어.')
+  :(Array.isArray(saved)&&saved.length?'이 날짜에 저장된 운동 기록이야.':'오늘은 추천 웨이트 종목이 없어.');
+$('applyWorkoutPreset').classList.toggle('hidden',!preset);
+$('gymDetails').querySelector('summary').textContent=preset?'추천 운동 · 세트/횟수/중량 입력 ▾':'운동 기록 보기 ▾';
 data.forEach((ex,i)=>{
 const row=document.createElement('div');row.className='exercise-row';
 for(const [field,label] of [['name','머신'],['sets','세트'],['reps','횟수'],['kg','kg']]){
@@ -85,8 +117,8 @@ const input=document.createElement('input');input.className='exercise-input';inp
 if(field==='name')input.maxLength=50;else{input.min='0';input.max=field==='kg'?'500':'100';input.step=field==='kg'?'0.5':'1';input.inputMode='decimal'}
 input.setAttribute('aria-label',(ex.name||'머신')+' '+label);
 input.addEventListener('input',()=>{
-if(!records[selected])records[selected]=base();
-if(!Array.isArray(records[selected].gym.exercises))records[selected].gym.exercises=base().gym.exercises;
+if(!records[selected])records[selected]=base(selected);
+if(!Array.isArray(records[selected].gym.exercises))records[selected].gym.exercises=base(selected).gym.exercises;
 records[selected].gym.exercises[i][field]=field==='name'?input.value:(input.value===''?'':Math.max(0,Math.min(500,Number(input.value)||0)));
 pending.add(selected);saveLocal();schedulePush();
 });
@@ -95,12 +127,25 @@ wrapper.append(input);row.append(wrapper);
 root.append(row);
 });
 }
+$('applyWorkoutPreset').addEventListener('click',()=>{
+const preset=workoutForDay(selected);if(!preset)return;
+if(Array.isArray(records[selected]?.gym?.exercises)&&records[selected].gym.exercises.length){
+if(!window.confirm('이 날짜에 저장된 운동 종목·세트·횟수·중량을 추천 루틴으로 바꿀까? 다른 생활 기록은 유지돼.'))return;
+}
+if(!records[selected])records[selected]=base(selected);
+if(!records[selected].gym)records[selected].gym=base(selected).gym;
+records[selected].gym.exercises=presetExercises(selected);
+pending.add(selected);saveLocal();schedulePush();renderMachines();
+$('gymDetails').open=true;
+});
 function renderToday(){
-const r=entry(),p=plan(selected);
+const r=entry(),p=plan(selected),preset=workoutForDay(selected);
 $('dateInput').value=selected;
 $('todayCaption').textContent=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(fromKey(selected))+' · 천천히 해도 괜찮아';
-$('scheduleTag').textContent=p.gym?'헬스장 추천일':p.study?'Python 추천일':p.church?'교회 · 회복일':'자유롭게 조절하는 날';
-$('gymSchedule').textContent=p.gym?'오늘의 주요 목표':'선택 운동';
+$('scheduleTag').textContent=preset?(preset.short+(p.study?' · Python도 추천':p.church?' · 교회 일정 고려':'')):'회복 · 자유 일정';
+$('gymSchedule').textContent=p.gym?'오늘의 주요 목표 · 약 40~50분':'오늘은 회복일 · 선택 운동';
+$('gymTitle').textContent=preset?preset.title:'휴식 · 회복';
+$('gymSubtitle').textContent=preset?'준비운동 5~10분 + 추천 '+preset.items.length+'종목 · 유산소는 선택':'가벼운 걷기와 스트레칭 또는 충분한 휴식';
 $('studySchedule').textContent=p.study?'오늘의 주요 목표':'선택 공부';
 for(const k of fields)$(k+'Done').checked=!!r[k]?.done;
 for(const [id,val] of [
@@ -288,7 +333,7 @@ if(!navigator.onLine){status('오프라인 · 기기에 저장했어. 다시 연
 cloud.saving=true;
 try{
 for(const day of [...pending]){
-const snapshot=clone(records[day]||base());
+const snapshot=clone(records[day]||base(day));
 await writeDay(day,snapshot);
 if(equal(records[day],snapshot))pending.delete(day);
 persistPending();
