@@ -1,5 +1,5 @@
-const CACHE='routine-on-static-v3';
-const SHELL=['./','./index.html','./styles.css?v=3','./app.js?v=3','./manifest.webmanifest','./icon.svg'];
+const CACHE='routine-on-static-v4';
+const SHELL=['./','./index.html','./styles.css?v=4','./app.js?v=3','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
