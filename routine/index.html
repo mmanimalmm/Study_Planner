@@ -13,9 +13,9 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=6">
+<link rel="stylesheet" href="./styles.css?v=7">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
-<script defer src="./app.js?v=5"></script>
+<script defer src="./app.js?v=6"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -60,7 +60,7 @@
     </div>
     <div class="task-body">
       <p class="body-status" id="bodyRecordStatus">측정 기록을 확인하는 중이야.</p>
-      <details id="bodyDetails">
+      <details id="bodyDetails" open>
         <summary>인바디 수치 입력 · 수정하기</summary>
         <p class="tiny-note">위에서 인바디를 잰 날짜를 선택해 줘. 빈칸은 그대로 두어도 돼.</p>
         <div class="body-input-grid">
