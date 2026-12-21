@@ -54,3 +54,62 @@
   .exercise-row{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,.66fr));gap:5px}
   .exercise-row .exercise-input{padding:8px 3px;font-size:11px}
 }
+
+/* 2026-12: readable, fully editable workout entries and in-body logs */
+.task-icon.inbody{background:#24423e;color:var(--mint);font-size:22px}
+#gymDetails>summary,#bodyDetails>summary{font-size:14px;font-weight:800;color:var(--text);padding:7px 2px;line-height:1.5}
+#gymDetails>summary::marker,#bodyDetails>summary::marker{color:var(--accent)}
+.workout-guide{background:rgba(166,226,193,.07);border:1px solid #39544b;padding:9px 12px;margin:13px 0;border-radius:12px}
+.workout-guide p{margin:4px 0!important}
+.record-section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 12px}
+.record-section-heading strong{font-size:15px;font-weight:850}
+.record-section-heading h2{margin:0}
+.record-count{font-size:11px;font-weight:800;color:var(--mint);border:1px solid #456056;border-radius:99px;padding:5px 10px;white-space:nowrap;background:#1d3531}
+.exercise-list{display:grid;gap:12px;margin-top:8px}
+.exercise-card{border:1px solid #3a5357;border-radius:16px;background:linear-gradient(160deg,#1d323a,#152831);padding:14px;box-shadow:0 5px 16px #080f151a}
+.exercise-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.exercise-number{color:var(--mint);font-size:10px;font-weight:900;letter-spacing:1.2px}
+.exercise-remove{border:1px solid #5b595a;background:#3a3338;color:#f4c7b5;border-radius:9px;padding:6px 12px;font-size:11px;font-weight:800;min-height:32px}
+.exercise-remove:focus-visible,.add-exercise:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.exercise-name-label,.exercise-values label,.body-input-grid label,.body-memo-label{display:block;font-size:12px;color:#bfd1ce;font-weight:700;min-width:0}
+.exercise-name{font-weight:700;font-size:15px!important;min-height:46px!important}
+.exercise-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
+.exercise-card .exercise-input,.body-input-grid input,.body-memo-label input{display:block;width:100%;max-width:100%;min-width:0;margin-top:7px;background:#10232b;border:1px solid #476067;border-radius:10px;padding:9px 11px;color:var(--text);font-size:16px;min-height:44px}
+.exercise-card .exercise-input:focus,.body-input-grid input:focus,.body-memo-label input:focus{border-color:var(--accent);outline:1px solid var(--accent)}
+.exercise-card .exercise-input::placeholder,.body-input-grid input::placeholder,.body-memo-label input::placeholder{color:#849f9e;opacity:1;font-weight:400}
+.add-exercise{display:flex;justify-content:center;align-items:center;gap:7px;width:100%;min-height:47px;margin-top:15px;font-size:14px}
+.add-exercise span{font-size:20px;line-height:1}
+.workout-apply{min-height:42px;margin-top:9px}
+.empty-state{border:1px dashed #506663;border-radius:12px;padding:19px 10px;text-align:center;color:var(--muted);font-size:12px}
+.inbody-card{border-color:#456052}
+.body-status{margin:0 0 9px;font-size:12px;line-height:1.7;color:var(--mint);font-weight:700}
+#bodyDetails{margin-top:9px}
+.body-input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:14px}
+.body-input-grid label span,.body-memo-label span{font-size:10px;color:var(--muted);font-weight:500}
+.body-memo-label{margin-top:14px}
+.body-latest{border:1px solid #3d5d56;background:#213832;border-radius:12px;padding:13px 14px;font-size:12px;line-height:1.8;color:#e0eeda;margin-top:15px}
+.body-delta{font-size:11px;line-height:1.5;color:var(--mint);margin:7px 0 0}
+.body-delta:empty{display:none}
+.body-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 20px}
+.body-summary-card{background:#213532;border:1px solid #38544b;border-radius:13px;padding:13px 9px;min-width:0}
+.body-summary-card span{font-size:10px;color:#b1c8c0;display:block}
+.body-summary-card strong{display:block;font-size:clamp(16px,4vw,23px);font-weight:900;white-space:nowrap;margin:8px 0 5px;letter-spacing:-.5px}
+.body-summary-card small{display:block;font-size:10px;color:var(--mint);line-height:1.5;overflow-wrap:anywhere}
+.history-heading{font-size:13px;color:var(--text);margin:16px 0 10px}
+.body-history{display:grid;gap:7px}
+.body-history-row{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #395157;border-radius:11px;background:#1b3039;color:var(--text);padding:13px 12px;min-height:54px}
+.body-history-row:hover,.body-history-row:focus-visible{border-color:var(--mint);background:#28413f}
+.body-history-date{font-size:12px;font-weight:900;white-space:nowrap}
+.body-history-numbers{font-size:11px;color:#c4dad0;text-align:right;line-height:1.5}
+@media(max-width:430px){
+ .exercise-card{padding:12px}
+ .exercise-values{gap:7px}
+ .exercise-card .exercise-input{padding:9px 7px}
+ .exercise-name{font-size:14px!important}
+ .body-summary-grid{gap:6px}
+ .body-summary-card{padding:11px 7px}
+ .body-history-row{flex-direction:column;align-items:flex-start}
+ .body-history-numbers{text-align:left}
+ .inbody-card .task-head{align-items:flex-start}
+ .inbody-card .record-count{font-size:9px;padding:4px 7px}
+}
