@@ -27,7 +27,11 @@ const workoutPresets={
     ['랫풀다운',2,10],['롱풀 (시티드 케이블 로우)',2,10],['어시스트 풀업',2,8],['해머 컬',2,12]
   ]}
 };
-const workoutForDay=day=>workoutPresets[fromKey(day).getDay()]||null;
+/* Prioritize the current three-day Mon/Wed/Fri routine; off-day plans are optional. */
+const workoutForDay=day=>{
+  const w=fromKey(day).getDay(),map={0:0,1:1,2:5,3:2,4:4,5:3};
+  return workoutPresets[map[w]]||null;
+};
 const presetExercises=day=>(workoutForDay(day)?.items||[]).map(([name,sets,reps])=>({name,sets,reps,kg:''}));
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -36,7 +40,7 @@ const fromKey=key=>new Date(key+'T12:00:00');
 const addDays=(key,n)=>{const d=fromKey(key);d.setDate(d.getDate()+n);return dateKey(d)};
 const todayKey=()=>dateKey(new Date());
 const clone=x=>JSON.parse(JSON.stringify(x));
-const base=(day=todayKey())=>({gym:{done:false,cardio:15,memo:'',exercises:presetExercises(day)},chore:{done:false,text:''},study:{done:false,minutes:'',topic:''},vocab:{done:false,minutes:''},game:{done:false,start:'',end:''},sleep:{done:false,bed:'',wake:''}});
+const base=(day=todayKey())=>({gym:{done:false,cardio:15,memo:'',exercises:presetExercises(day)},chore:{done:false,text:''},study:{done:false,minutes:'',topic:''},vocab:{done:false,minutes:''},game:{done:false,start:'',end:''},sleep:{done:false,bed:'',wake:''},body:{weight:'',muscle:'',fatMass:'',fatPct:'',waist:'',memo:''}});
 function load(){
 try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return x&&x.records&&typeof x.records==='object'&&!Array.isArray(x.records)?x.records:{}}catch(_){return {}}
 }
@@ -62,7 +66,7 @@ records[selected][section][field]=value;
 pending.add(selected);saveLocal();updateProgress();updateFeedback();schedulePush();
 }
 function plan(day){
-const w=fromKey(day).getDay();return {gym:w!==6,study:[3,5].includes(w),church:w===2}
+const w=fromKey(day).getDay();return {gym:[1,3,5].includes(w),study:w>=1&&w<=5,church:w===0}
 }
 function targets(day){const p=plan(day);return ['chore','vocab','game','sleep',...(p.gym?['gym']:[]),...(p.study?['study']:[])]}
 function completion(day){const t=targets(day),r=entry(day);return {done:t.filter(k=>!!r[k]?.done).length,total:t.length}}
@@ -96,37 +100,73 @@ if(n!==null)feedback('sleepFeedback','잠자리에 있었던 시간 약 '+Math.f
 else feedback('sleepFeedback',r.sleep?.bed||r.sleep?.wake?'취침 시각과 다음 날 기상 시각을 모두 입력해 줘.':'두 시각을 기록하면 침대에 머문 시간을 계산해줄게.');
 }
 function setValue(id,value){$(id).value=value===undefined||value===null?'':value}
+function saveExerciseList(list){
+  if(!records[selected])records[selected]=base(selected);
+  if(!records[selected].gym)records[selected].gym=base(selected).gym;
+  records[selected].gym.exercises=list;
+  pending.add(selected);saveLocal();schedulePush();
+}
+function activeExercises(){
+  const saved=records[selected]?.gym?.exercises;
+  return Array.isArray(saved)?saved:presetExercises(selected);
+}
 function renderMachines(){
-const root=$('exerciseList');root.replaceChildren();
-const preset=workoutForDay(selected);
-const saved=records[selected]?.gym?.exercises;
-const data=Array.isArray(saved)?saved:presetExercises(selected);
-$('workoutPlanNote').textContent=preset
-  ?preset.note+' · 첫 2주는 종목당 2세트씩, 세트마다 2~4회 더 할 수 있는 무게로 시작해.'
-  :'토요일은 회복일이야. 가벼운 산책이나 휴식을 추천해.';
-$('workoutPlanCaption').textContent=preset
-  ?(Array.isArray(saved)?'이 날짜에 저장된 종목이야. 추천 운동과 다르면 버튼으로 바꿀 수 있어.':'요일별 추천 '+data.length+'종목 · 목표 횟수는 직접 수정할 수 있어.')
-  :(Array.isArray(saved)&&saved.length?'이 날짜에 저장된 운동 기록이야.':'오늘은 추천 웨이트 종목이 없어.');
-$('applyWorkoutPreset').classList.toggle('hidden',!preset);
-$('gymDetails').querySelector('summary').textContent=preset?'추천 운동 · 세트/횟수/중량 입력 ▾':'운동 기록 보기 ▾';
-data.forEach((ex,i)=>{
-const row=document.createElement('div');row.className='exercise-row';
-for(const [field,label] of [['name','머신'],['sets','세트'],['reps','횟수'],['kg','kg']]){
-const wrapper=document.createElement('label');wrapper.textContent=label;
-const input=document.createElement('input');input.className='exercise-input';input.type=field==='name'?'text':'number';input.value=ex[field]??'';
-if(field==='name')input.maxLength=50;else{input.min='0';input.max=field==='kg'?'500':'100';input.step=field==='kg'?'0.5':'1';input.inputMode='decimal'}
-input.setAttribute('aria-label',(ex.name||'머신')+' '+label);
-input.addEventListener('input',()=>{
-if(!records[selected])records[selected]=base(selected);
-if(!Array.isArray(records[selected].gym.exercises))records[selected].gym.exercises=base(selected).gym.exercises;
-records[selected].gym.exercises[i][field]=field==='name'?input.value:(input.value===''?'':Math.max(0,Math.min(500,Number(input.value)||0)));
-pending.add(selected);saveLocal();schedulePush();
-});
-wrapper.append(input);row.append(wrapper);
+  const root=$('exerciseList');root.replaceChildren();
+  const preset=workoutForDay(selected),saved=records[selected]?.gym?.exercises,data=activeExercises();
+  $('workoutPlanNote').textContent=preset
+    ?preset.note+' · 복귀 첫 2주는 종목당 2세트, 2~4회 여유를 남기고 진행해.'
+    :'오늘은 쉬어도 좋아. 운동했다면 종목을 직접 추가해서 기록해.';
+  $('workoutPlanCaption').textContent=Array.isArray(saved)
+    ?'이 날짜의 실제 운동 기록이야. 원하는 종목을 추가·수정할 수 있어.'
+    :'추천 운동이 미리 채워져 있어. 필요 없는 종목은 지워도 돼.';
+  $('exerciseCount').textContent=data.length+'종목';
+  $('exerciseEmpty').classList.toggle('hidden',data.length!==0);
+  $('applyWorkoutPreset').classList.toggle('hidden',!preset);
+  $('gymDetails').querySelector('summary').textContent=preset?'웨이트 운동 기록 · '+preset.short:'웨이트 운동 기록 · 직접 추가';
+  data.forEach((ex,i)=>{
+    const card=document.createElement('div');card.className='exercise-card';
+    const head=document.createElement('div');head.className='exercise-card-head';
+    const number=document.createElement('span');number.className='exercise-number';number.textContent='EXERCISE '+String(i+1).padStart(2,'0');
+    const remove=document.createElement('button');remove.type='button';remove.className='exercise-remove';
+    remove.textContent='삭제';remove.setAttribute('aria-label',(ex.name||'운동')+' 삭제');
+    remove.onclick=()=>{
+      const list=activeExercises(),target=list[i];if(!target)return;
+      const hasData=target.kg!==''&&target.kg!==null&&target.kg!==undefined;
+      if(hasData&&!window.confirm('기록한 중량이 있는 "'+(target.name||'이 종목')+'"을 삭제할까?'))return;
+      saveExerciseList(list.filter((_,idx)=>idx!==i));renderMachines();
+    };
+    head.append(number,remove);
+    const nameLabel=document.createElement('label');nameLabel.className='exercise-name-label';
+    nameLabel.textContent='운동 종목';
+    const nameInput=document.createElement('input');nameInput.className='exercise-input exercise-name';nameInput.type='text';
+    nameInput.maxLength=60;nameInput.placeholder='예: 덤벨 벤치프레스';nameInput.value=ex.name??'';
+    nameInput.setAttribute('aria-label','운동 '+(i+1)+' 종목 이름');
+    nameInput.addEventListener('input',()=>{const list=activeExercises();if(!list[i])return;list[i].name=nameInput.value;saveExerciseList(list)});
+    nameLabel.append(nameInput);
+    const values=document.createElement('div');values.className='exercise-values';
+    for(const [field,label,unit] of [['sets','세트','세트'],['reps','횟수','회'],['kg','중량','kg']]){
+      const wrapper=document.createElement('label');wrapper.textContent=label;
+      const input=document.createElement('input');input.className='exercise-input';
+      input.type='number';input.min='0';input.max=field==='kg'?'500':'100';
+      input.step=field==='kg'?'0.5':'1';input.inputMode='decimal';input.placeholder=field==='kg'?'선택':'0';
+      input.value=ex[field]??'';input.setAttribute('aria-label',(ex.name||'운동 '+(i+1))+' '+label+' '+unit);
+      input.addEventListener('input',()=>{
+        if(input.value!==''&&!input.validity.valid)return;
+        const list=activeExercises();if(!list[i])return;
+        list[i][field]=input.value===''?'':Number(input.value);saveExerciseList(list);
+      });
+      wrapper.append(input);values.append(wrapper);
+    }
+    card.append(head,nameLabel,values);root.append(card);
+  });
 }
-root.append(row);
+$('addExercise').addEventListener('click',()=>{
+  const list=activeExercises().map(ex=>({...ex}));
+  list.push({name:'',sets:2,reps:10,kg:''});
+  saveExerciseList(list);renderMachines();$('gymDetails').open=true;
+  const input=$('exerciseList').lastElementChild?.querySelector('.exercise-name');
+  if(input){input.focus();input.scrollIntoView({block:'nearest',behavior:'smooth'});}
 });
-}
 $('applyWorkoutPreset').addEventListener('click',()=>{
 const preset=workoutForDay(selected);if(!preset)return;
 if(Array.isArray(records[selected]?.gym?.exercises)&&records[selected].gym.exercises.length){
@@ -138,22 +178,84 @@ records[selected].gym.exercises=presetExercises(selected);
 pending.add(selected);saveLocal();schedulePush();renderMachines();
 $('gymDetails').open=true;
 });
+/* Optional InBody entries coexist with the existing day JSON and sync unchanged. */
+const bodyFields=[['weight','체중','kg'],['muscle','골격근량','kg'],['fatMass','체지방량','kg'],['fatPct','체지방률','%'],['waist','허리둘레','cm']];
+const bodyNumber=v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):null;
+function measuredDays(){
+  return Object.entries(records).filter(([day,r])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&
+    r&&r.body&&bodyFields.some(([field])=>bodyNumber(r.body[field])!==null))
+    .map(([day,r])=>({day,body:r.body})).sort((a,b)=>a.day.localeCompare(b.day));
+}
+const bodyFormat=(v,suffix='')=>bodyNumber(v)===null?'—':bodyNumber(v).toLocaleString('ko-KR',{maximumFractionDigits:1})+suffix;
+function renderBodyStatus(){
+  const days=measuredDays(),now=days.find(x=>x.day===selected),prev=days.filter(x=>x.day<selected).pop();
+  $('bodyRecordStatus').textContent=now?'✓ 이 날짜의 인바디 기록이 저장돼 있어.':'이 날짜에는 아직 인바디 기록이 없어.';
+  const latest=days.filter(x=>x.day<=selected).pop()||days.at(-1);
+  $('bodyLatest').textContent=latest
+    ?'최근 기록 '+latest.day+' · 체중 '+bodyFormat(latest.body.weight,'kg')+' · 골격근량 '+bodyFormat(latest.body.muscle,'kg')+' · 체지방률 '+bodyFormat(latest.body.fatPct,'%')
+    :'첫 인바디를 기록해 봐. 측정일을 선택하면 과거 기록도 추가할 수 있어.';
+  if(now&&prev&&bodyNumber(now.body.weight)!==null&&bodyNumber(prev.body.weight)!==null){
+    const delta=bodyNumber(now.body.weight)-bodyNumber(prev.body.weight);
+    $('bodyDelta').textContent='이전 측정('+prev.day+')보다 체중 '+(delta>0?'+':'')+delta.toFixed(1)+'kg';
+  }else $('bodyDelta').textContent='';
+}
+function renderBodyInputs(){
+  const data=entry().body||{};
+  for(const [field] of bodyFields)setValue('body-'+field,data[field]);
+  setValue('body-memo',data.memo);
+  renderBodyStatus();
+}
+function renderBodyHistory(){
+  const all=measuredDays(),latest=all.at(-1),prev=all.at(-2);
+  const cards=$('bodySummaryCards');cards.replaceChildren();
+  for(const [field,label,unit] of [['weight','체중','kg'],['muscle','골격근량','kg'],['fatPct','체지방률','%']]){
+    const card=document.createElement('div');card.className='body-summary-card';
+    const labelEl=document.createElement('span');labelEl.textContent=label;
+    const value=document.createElement('strong');value.textContent=latest?bodyFormat(latest.body[field],unit):'—';
+    const detail=document.createElement('small');
+    if(prev&&latest&&bodyNumber(latest.body[field])!==null&&bodyNumber(prev.body[field])!==null){
+      const d=bodyNumber(latest.body[field])-bodyNumber(prev.body[field]);
+      detail.textContent='직전 대비 '+(d>0?'+':'')+d.toFixed(1)+unit;
+    }else detail.textContent=latest?latest.day:'첫 기록을 남겨 봐';
+    card.append(labelEl,value,detail);cards.append(card);
+  }
+  const root=$('bodyHistory');root.replaceChildren();
+  $('bodyHistoryCount').textContent=all.length+'회 측정';
+  if(!all.length){const empty=document.createElement('p');empty.className='tiny-note';empty.textContent='아직 등록한 인바디가 없어. 오늘 화면에서 측정한 날짜로 이동해 기록해 봐.';root.append(empty);return;}
+  all.slice().reverse().slice(0,12).forEach(({day,body})=>{
+    const item=document.createElement('button');item.type='button';item.className='body-history-row';
+    const left=document.createElement('span');left.className='body-history-date';left.textContent=day;
+    const right=document.createElement('span');right.className='body-history-numbers';
+    right.textContent='체중 '+bodyFormat(body.weight,'kg')+' · 근육 '+bodyFormat(body.muscle,'kg')+' · 체지방률 '+bodyFormat(body.fatPct,'%');
+    item.append(left,right);
+    item.onclick=()=>{selected=day;weekBase=day;show('today');$('bodyCard').scrollIntoView({block:'start',behavior:'smooth'})};
+    root.append(item);
+  });
+}
+for(const [field] of bodyFields){
+  $('body-'+field).addEventListener('input',e=>{
+    const input=e.target;
+    if(input.value!==''&&!input.validity.valid){$('bodyRecordStatus').textContent='수치 범위를 확인해 줘.';return;}
+    edit('body',field,input.value===''?'':Number(input.value));renderBodyStatus();
+  });
+}
+$('body-memo').addEventListener('input',e=>edit('body','memo',e.target.value));
 function renderToday(){
 const r=entry(),p=plan(selected),preset=workoutForDay(selected);
 $('dateInput').value=selected;
 $('todayCaption').textContent=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(fromKey(selected))+' · 천천히 해도 괜찮아';
 $('scheduleTag').textContent=preset?(preset.short+(p.study?' · Python도 추천':p.church?' · 교회 일정 고려':'')):'회복 · 자유 일정';
-$('gymSchedule').textContent=p.gym?'오늘의 주요 목표 · 약 40~50분':'오늘은 회복일 · 선택 운동';
+$('gymSchedule').textContent=p.gym?'기본 운동일 · 약 40~50분':'선택 운동 · 종목 자유 기록';
 $('gymTitle').textContent=preset?preset.title:'휴식 · 회복';
 $('gymSubtitle').textContent=preset?'준비운동 5~10분 + 추천 '+preset.items.length+'종목 · 유산소는 선택':'가벼운 걷기와 스트레칭 또는 충분한 휴식';
-$('studySchedule').textContent=p.study?'오늘의 주요 목표':'선택 공부';
+$('studySchedule').textContent=p.study?'점심 Python 30분 추천':'선택 공부';
 for(const k of fields)$(k+'Done').checked=!!r[k]?.done;
 for(const [id,val] of [
 ['cardioMinutes',r.gym?.cardio??15],['gymMemo',r.gym?.memo],['choreText',r.chore?.text],
 ['studyMinutes',r.study?.minutes],['studyTopic',r.study?.topic],['vocabMinutes',r.vocab?.minutes],
 ['gameStart',r.game?.start],['gameEnd',r.game?.end],['bedtime',r.sleep?.bed],['wakeTime',r.sleep?.wake]
 ])setValue(id,val);
-renderMachines();updateProgress();updateFeedback();
+renderMachines();renderBodyInputs();updateProgress();updateFeedback();
 }
 function changeDate(offset){selected=addDays(selected,offset);weekBase=selected;renderToday()}
 function show(view){
@@ -205,6 +307,7 @@ const div=document.createElement('div');div.className='stat-card';
 for(const [tag,text] of [['span',title],['strong',value],['small',note]]){const el=document.createElement(tag);el.textContent=text;div.append(el)}
 cards.append(div)
 }
+renderBodyHistory();
 const bars=$('statsBars');bars.replaceChildren();
 for(const day of days){
 const p=completion(day),percent=Math.round(p.done/p.total*100);
