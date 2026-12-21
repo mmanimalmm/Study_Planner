@@ -89,6 +89,7 @@ $('progressPercent').textContent=pct+'%';$('progressBar').style.width=pct+'%';
 $('progressRatio').textContent=c.done+' / '+c.total+' 완료';
 $('progressTitle').textContent=pct===100?'오늘의 목표 달성!':c.done?'좋아, '+c.done+'개 해냈어':'어제보다 한 가지 더';
 $('progressText').textContent=pct===100?'오늘의 루틴을 잘 마무리했어.':c.done?'남은 일은 네 페이스대로.':'첫 번째 완료 표시부터 시작해 봐.';
+refreshLauncher();
 }
 function feedback(id,text,kind=''){$(id).textContent=text;$(id).className='feedback'+(kind?' '+kind:'')}
 function updateFeedback(){
@@ -357,7 +358,7 @@ for(const [id,val] of [
 ['studyMinutes',r.study?.minutes],['studyTopic',r.study?.topic],['vocabMinutes',r.vocab?.minutes],
 ['gameStart',r.game?.start],['gameEnd',r.game?.end],['bedtime',r.sleep?.bed],['wakeTime',r.sleep?.wake]
 ])setValue(id,val);
-renderMachines();renderBodyInputs();updateProgress();updateFeedback();refreshLauncher();
+renderMachines();renderBodyInputs();updateProgress();updateFeedback();
 }
 function changeDate(offset){selected=addDays(selected,offset);weekBase=selected;renderToday()}
 function show(view){
