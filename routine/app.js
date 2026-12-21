@@ -307,6 +307,7 @@ function refreshLauncher(){
     :'아이콘을 누르면 기록 메뉴가 펼쳐져.';
 }
 function setupLauncher(){
+  $('view-today').classList.add('launcher-ready');
   document.querySelectorAll('#routineLauncher .routine-tile').forEach(tile=>{
     tile.addEventListener('click',()=>{
       const card=$(tile.getAttribute('aria-controls'));
