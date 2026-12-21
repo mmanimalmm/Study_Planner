@@ -486,3 +486,367 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 @media(max-width:600px){
  #view-today .task-title p{color:#5E7283}
 }
+
+/* ============================================================================
+   RoutineOn 2.0 — icon launcher + selectable quiet dark theme
+   Compact by default: just the seven routine icons. One full editor at a time.
+   ============================================================================ */
+:root{--progress-track:#D8E7E3}
+.header-actions{display:flex;align-items:center;gap:9px}
+.header-actions .icon-button{flex:0 0 42px}
+.theme-toggle{font-size:22px;line-height:1;font-weight:700}
+.theme-toggle[aria-pressed="true"]{border-color:#578675}
+.routine-tile-area{margin:0 0 20px}
+.routine-tile-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:11px;
+}
+.routine-tile{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  min-width:0;
+  min-height:114px;
+  padding:14px 8px 12px;
+  border-radius:17px;
+  border:1px solid #DEE7EB;
+  background:#FFFFFF;
+  color:#263A4B;
+  font:inherit;
+  cursor:pointer;
+  box-shadow:0 3px 15px rgba(28,69,86,.035);
+  transition:background .17s ease,border-color .17s ease,box-shadow .17s ease,transform .17s ease;
+}
+.routine-tile:hover{
+  background:#F5FBF8;
+  border-color:#B8DCCF;
+  transform:translateY(-1px);
+}
+.routine-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.routine-tile.selected{
+  background:#ECF9F3;
+  border:2px solid #75BCA7;
+  padding:13px 7px 11px;
+  box-shadow:0 4px 18px rgba(32,116,89,.075);
+}
+.routine-tile-icon{
+  width:43px;height:43px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  flex:0 0 43px;
+  background:#E8F5EE;
+  color:#197864;
+}
+.routine-tile-icon.chore{background:#FBF4E7;color:#A27533}
+.routine-tile-icon.study{background:#EAF3FC;color:#3D77AE}
+.routine-tile-icon.vocab{background:#EAF7F1;color:#23816E}
+.routine-tile-icon.game{background:#F3EEFA;color:#8264A6}
+.routine-tile-icon.sleep{background:#E9F5FA;color:#347C96}
+.routine-tile-icon.body{background:#E7F5F1;color:#247A70}
+.routine-tile-icon svg{display:block;width:25px;height:25px}
+.routine-tile-name{
+  display:block;width:100%;overflow:hidden;text-overflow:ellipsis;
+  font-size:13px;font-weight:850;line-height:1.4;white-space:nowrap;
+  text-align:center;
+}
+.routine-tile-caption{
+  font-size:10px;font-weight:600;color:#657C8B;
+  line-height:1.3;white-space:nowrap;
+}
+.routine-tile-done{
+  display:none;
+  position:absolute;right:8px;top:8px;
+  width:19px;height:19px;border-radius:50%;
+  background:#19816E;color:#FFFFFF;
+  font-size:12px;font-weight:900;line-height:19px;text-align:center;
+}
+.routine-tile.completed .routine-tile-done{display:block}
+.routine-tile.completed .routine-tile-name{color:#187966}
+.routine-launcher-help{
+  margin:11px 0 0;
+  text-align:center;
+  color:#657B8A;
+  font-size:12px;
+  min-height:20px;
+}
+#view-today.launcher-ready .task-card:not(.expanded){display:none!important}
+#view-today.launcher-ready .task-card.expanded{
+  display:block;
+  animation:routinePanelReveal .21s ease-out both;
+  margin-top:16px;margin-bottom:15px;
+}
+#view-today.launcher-ready .monthly-heading{display:none}
+#view-today.launcher-ready .monthly-heading:not(.hidden){display:flex;margin-top:16px;padding-top:18px}
+@keyframes routinePanelReveal{
+  from{opacity:0;transform:translateY(-8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+/* Compact dashboard intro: show today's actions immediately above the fold. */
+#view-today .date-controls{margin:16px 0 19px}
+#view-today .overview{padding:19px 23px;gap:20px;margin-bottom:0}
+#view-today .ring{flex-basis:108px;width:108px;height:108px}
+#view-today .ring>div{width:88px;height:88px}
+#view-today .ring strong{font-size:29px}
+#view-today .overview-details h2{font-size:18px;margin:9px 0 6px}
+#view-today .overview-details>p{margin:5px 0}
+#view-today .section-heading{margin:22px 0 13px}
+@media(max-width:600px){
+  .routine-tile-grid{gap:8px}
+  .routine-tile{min-height:105px;border-radius:14px;padding:12px 4px 10px;gap:5px}
+  .routine-tile.selected{padding:11px 3px 9px}
+  .routine-tile-icon{width:40px;height:40px;flex-basis:40px;border-radius:12px}
+  .routine-tile-name{font-size:12px}
+  .routine-tile-caption{font-size:9px}
+  .routine-tile-done{width:17px;height:17px;right:4px;top:4px;line-height:17px;font-size:11px}
+  #view-today .overview{padding:17px 14px;gap:13px}
+  #view-today .ring{flex-basis:97px;width:97px;height:97px}
+  #view-today .ring>div{width:79px;height:79px}
+  #view-today .ring strong{font-size:27px}
+  .header-actions{gap:6px}
+  .header-actions .icon-button{width:39px;flex-basis:39px;height:39px}
+}
+@media(max-width:350px){
+  .routine-tile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .routine-tile{min-height:103px}
+}
+
+/* Balanced charcoal dark mode: not black, not neon. Contrast and tap targets
+   remain identical in both modes. */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#15232B;
+  --surface:#1F3039;
+  --surface-2:#263941;
+  --line:#3C515A;
+  --text:#EDF5F5;
+  --muted:#B3C4CB;
+  --accent:#85DCBA;
+  --mint:#9EDDC6;
+  --peach:#E8A993;
+  --blue:#9DC8EB;
+  --progress-track:#405950;
+  --shadow:0 10px 36px rgba(6,14,19,.2);
+}
+html[data-theme="dark"] body{
+  background:radial-gradient(circle at 88% 0%,rgba(40,84,76,.38),transparent 32rem),
+             linear-gradient(180deg,#17262F 0%,#15232B 50rem);
+  color:var(--text);
+}
+html[data-theme="dark"] .topbar{border-color:#3B5058}
+html[data-theme="dark"] .brand-title,
+html[data-theme="dark"] .datebar h1,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] .section-heading h2,
+html[data-theme="dark"] .task-title h3,
+html[data-theme="dark"] .insight-card h2,
+html[data-theme="dark"] .history-heading{color:#EDF4F4}
+html[data-theme="dark"] .brand-mark{background:#8CDEB3;color:#15392F;box-shadow:none}
+html[data-theme="dark"] .brand-title span{color:#88DEB8}
+html[data-theme="dark"] .brand-sub,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .task-title p,
+html[data-theme="dark"] .task-kicker,
+html[data-theme="dark"] .section-heading span,
+html[data-theme="dark"] .datebar .muted{color:#B2C4CA}
+html[data-theme="dark"] .eyebrow{color:#A1E2C8}
+html[data-theme="dark"] .icon-button,
+html[data-theme="dark"] .date-controls button,
+html[data-theme="dark"] .week-switch button,
+html[data-theme="dark"] .date-controls input{
+  background:#243640;color:#E5F0EE;border:1px solid #465B64;box-shadow:none;
+}
+html[data-theme="dark"] .icon-button:hover,
+html[data-theme="dark"] .today-pill:hover{background:#2E4B46}
+html[data-theme="dark"] .today-pill,
+html[data-theme="dark"] .monthly-heading span,
+html[data-theme="dark"] .tag{
+  background:#29473E;border:1px solid #476B5E;color:#B8F1D8;
+}
+html[data-theme="dark"] .overview{
+  background:linear-gradient(115deg,#2A453C,#1F3435 82%);
+  border:1px solid #477261;box-shadow:0 5px 28px #060F121F;
+}
+html[data-theme="dark"] .ring{box-shadow:0 0 0 1px #4B7766 inset}
+html[data-theme="dark"] .ring>div{background:#28443D}
+html[data-theme="dark"] .ring strong{color:#F0FFF5}
+html[data-theme="dark"] .ring span{color:#BFDCCE}
+html[data-theme="dark"] .overview-details h2{color:#F0FFF4}
+html[data-theme="dark"] .overview-details>p,
+html[data-theme="dark"] .overview-details #progressRatio{color:#C2D8CE}
+html[data-theme="dark"] .mini-progress{background:#486459}
+html[data-theme="dark"] .task-card,
+html[data-theme="dark"] .insight-card,
+html[data-theme="dark"] .stat-card{
+  background:#20313B;
+  border:1px solid #40545E;
+  box-shadow:0 3px 16px rgba(5,14,20,.13);
+}
+html[data-theme="dark"] #view-today .task-card.expanded{
+  background:#20313B;
+  border-color:#5B8B78;
+  box-shadow:0 8px 27px rgba(5,14,20,.18);
+}
+html[data-theme="dark"] .task-icon.gym,
+html[data-theme="dark"] .routine-tile-icon.gym{background:#305246;color:#A5E8C9}
+html[data-theme="dark"] .task-icon.chore,
+html[data-theme="dark"] .routine-tile-icon.chore{background:#504638;color:#F0D29B}
+html[data-theme="dark"] .task-icon.study,
+html[data-theme="dark"] .routine-tile-icon.study{background:#30465B;color:#AFD6FA}
+html[data-theme="dark"] .task-icon.vocab,
+html[data-theme="dark"] .routine-tile-icon.vocab{background:#304C44;color:#AFE8C9}
+html[data-theme="dark"] .task-icon.game,
+html[data-theme="dark"] .routine-tile-icon.game{background:#453E56;color:#D6C2FA}
+html[data-theme="dark"] .task-icon.sleep,
+html[data-theme="dark"] .routine-tile-icon.sleep{background:#294B58;color:#B1E1F4}
+html[data-theme="dark"] .task-icon.inbody,
+html[data-theme="dark"] .routine-tile-icon.body{background:#28564E;color:#B0EEDB}
+html[data-theme="dark"] .routine-tile{
+  background:#243741;border:1px solid #3E5660;color:#EDF5F5;
+  box-shadow:0 3px 16px rgba(4,15,20,.12);
+}
+html[data-theme="dark"] .routine-tile:hover{background:#2D4747;border-color:#75A996}
+html[data-theme="dark"] .routine-tile.selected{
+  background:#2B4B43;border:2px solid #8ACEB2;
+}
+html[data-theme="dark"] .routine-tile-caption,
+html[data-theme="dark"] .routine-launcher-help{color:#B6C9CF}
+html[data-theme="dark"] .routine-tile.completed .routine-tile-name{color:#B9F2D5}
+html[data-theme="dark"] .routine-tile-done{background:#8CD6B5;color:#183C32}
+html[data-theme="dark"] .switch-check span{
+  background:#283A43;border:1px solid #536970;color:#C8D8DA;
+}
+html[data-theme="dark"] .switch-check input:checked+span{
+  background:#8ADABB;border-color:#8ADABB;color:#153D33;
+}
+html[data-theme="dark"] #view-today .task-collapse-btn{
+  background:#2C434B;border-color:#4A6570;color:#C0E4DB;
+}
+html[data-theme="dark"] #view-today .task-card.expanded .task-collapse-btn{
+  background:#34564D;border-color:#5D9582;color:#A8E8CC;
+}
+html[data-theme="dark"] .task-body details{border-color:#3D535D}
+html[data-theme="dark"] .task-body summary,
+html[data-theme="dark"] .insight-card details summary,
+html[data-theme="dark"] #gymDetails>summary,
+html[data-theme="dark"] #bodyDetails>summary{color:#A8E9CC}
+html[data-theme="dark"] .field-grid label,
+html[data-theme="dark"] .auth-form label,
+html[data-theme="dark"] .vocab-entry label,
+html[data-theme="dark"] .input-label,
+html[data-theme="dark"] .exercise-name-label,
+html[data-theme="dark"] .exercise-values label,
+html[data-theme="dark"] .body-input-grid label,
+html[data-theme="dark"] .body-memo-label{color:#D3E0E2}
+html[data-theme="dark"] .field-grid label span,
+html[data-theme="dark"] .vocab-entry label span,
+html[data-theme="dark"] .body-input-grid label span,
+html[data-theme="dark"] .body-memo-label span{color:#B2C4CB}
+html[data-theme="dark"] .field-grid input,
+html[data-theme="dark"] .full-input,
+html[data-theme="dark"] .auth-form input,
+html[data-theme="dark"] .exercise-input,
+html[data-theme="dark"] .vocab-entry input,
+html[data-theme="dark"] .exercise-card .exercise-input,
+html[data-theme="dark"] .body-input-grid input,
+html[data-theme="dark"] .body-memo-label input{
+  background:#182931;border:1px solid #4A606A;color:#EAF4F5;box-shadow:none;
+}
+html[data-theme="dark"] .field-grid input::placeholder,
+html[data-theme="dark"] .full-input::placeholder,
+html[data-theme="dark"] .auth-form input::placeholder,
+html[data-theme="dark"] .vocab-entry input::placeholder,
+html[data-theme="dark"] .exercise-card .exercise-input::placeholder,
+html[data-theme="dark"] .body-input-grid input::placeholder,
+html[data-theme="dark"] .body-memo-label input::placeholder{color:#ADC1C8}
+html[data-theme="dark"] .field-grid input:focus,
+html[data-theme="dark"] .full-input:focus,
+html[data-theme="dark"] .exercise-card .exercise-input:focus,
+html[data-theme="dark"] .body-input-grid input:focus{background:#1E343C;border-color:#95D3BB}
+html[data-theme="dark"] .tiny-note,
+html[data-theme="dark"] .feedback,
+html[data-theme="dark"] .insight-card p,
+html[data-theme="dark"] .body-history-numbers{color:#B9CBD0!important}
+html[data-theme="dark"] .feedback.good,
+html[data-theme="dark"] .success-line{color:#A2E8C9!important}
+html[data-theme="dark"] .feedback.warn{color:#F2B39E!important}
+html[data-theme="dark"] .secondary-link,
+html[data-theme="dark"] a{color:#99E2C8}
+html[data-theme="dark"] .save-status,
+html[data-theme="dark"] .chart-item span{color:#ADBFCA}
+html[data-theme="dark"] .bottom-nav{
+  background:rgba(26,41,50,.97);
+  border-top:1px solid #3C555F;
+  box-shadow:0 -8px 25px rgba(4,12,17,.18);
+}
+html[data-theme="dark"] .bottom-nav button{color:#B4C7CE}
+html[data-theme="dark"] .bottom-nav button.active{color:#A7E9C8}
+html[data-theme="dark"] .week-day,
+html[data-theme="dark"] .body-history-row{
+  background:#263A44;border:1px solid #455D67;color:#EAF4F4;
+}
+html[data-theme="dark"] .week-day.active,
+html[data-theme="dark"] .body-history-row:hover{background:#30544B;border-color:#81BBA5}
+html[data-theme="dark"] .week-day span,
+html[data-theme="dark"] .stat-card span,
+html[data-theme="dark"] .summary-cell span{color:#B8C9D1}
+html[data-theme="dark"] .week-day em{background:#4C676F}
+html[data-theme="dark"] .week-day em.hit{background:#9EE4C5}
+html[data-theme="dark"] .summary-cell,
+html[data-theme="dark"] .body-summary-card{
+  background:#293D47;border:1px solid #405862;
+}
+html[data-theme="dark"] .summary-cell strong,
+html[data-theme="dark"] .stat-card strong,
+html[data-theme="dark"] .insight-card strong,
+html[data-theme="dark"] .body-summary-card strong{color:#F0F8F7}
+html[data-theme="dark"] .stat-card small,
+html[data-theme="dark"] .body-summary-card small{color:#A2E7C7}
+html[data-theme="dark"] .body-summary-card span{color:#C1D3D6}
+html[data-theme="dark"] .chart-item .bar{background:#4E6570}
+html[data-theme="dark"] .chart-item .bar.filled{background:#85D8B6}
+html[data-theme="dark"] .cloud-status,
+html[data-theme="dark"] .workout-guide,
+html[data-theme="dark"] .body-latest{
+  background:#28453F;border:1px solid #426B60;color:#CDECE2!important;
+}
+html[data-theme="dark"] .cloud-status.error{background:#513E3D;border-color:#805D56;color:#FFE0D2!important}
+html[data-theme="dark"] .primary-btn{background:#85D8B6;border-color:#85D8B6;color:#153B30}
+html[data-theme="dark"] .primary-btn:hover{background:#B2EFCF}
+html[data-theme="dark"] .ghost-btn{
+  background:#2C4546;border-color:#54776F;color:#D5F3E8;
+}
+html[data-theme="dark"] .ghost-btn:hover{background:#365550}
+html[data-theme="dark"] .text-btn{color:#B9D0D2}
+html[data-theme="dark"] .record-count{
+  background:#2B5145;border-color:#4E806D;color:#B1EDCC;
+}
+html[data-theme="dark"] .exercise-card{
+  background:#263B46;border:1px solid #455D66;box-shadow:none;
+}
+html[data-theme="dark"] .exercise-number,
+html[data-theme="dark"] .body-status,
+html[data-theme="dark"] .body-delta{color:#A9E9CC}
+html[data-theme="dark"] .exercise-remove{
+  background:#4D3C3E;border:1px solid #765960;color:#F6C7BB;
+}
+html[data-theme="dark"] .empty-state{
+  background:#233840;border:1px dashed #557069;color:#C0D3D6;
+}
+html[data-theme="dark"] .monthly-heading{border-color:#3C555E}
+html[data-theme="dark"] .body-history-row:focus-visible{border-color:#9DDBBE}
+html[data-theme="dark"] .inbody-card{border-color:#42655D}
+@media(max-width:600px){
+  html[data-theme="dark"] .field-grid.time-grid input[type="time"]{
+    background:#182931;border:1px solid #4A606A;color:#EAF4F5;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #view-today.launcher-ready .task-card.expanded{animation:none!important}
+  .routine-tile{transition:none!important}
+}
