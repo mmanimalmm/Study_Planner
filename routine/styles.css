@@ -155,3 +155,315 @@
   #view-today .task-collapse-btn{width:30px;flex-basis:30px;height:35px;font-size:21px}
   #view-today .task-title{min-width:0}
 }
+
+/* ==========================================================================
+   RoutineOn light workspace theme (2026-12)
+   Design direction: calm white surfaces, crisp information hierarchy,
+   airy neutral background and understated jade accents.
+   Existing local records, layout interactions and PWA behavior unchanged.
+   ========================================================================== */
+:root{
+  color-scheme:light;
+  --bg:#F6F8FB;
+  --surface:#FFFFFF;
+  --surface-2:#F2F6FA;
+  --line:#DDE6ED;
+  --text:#233448;
+  --muted:#63768A;
+  --accent:#177B6C;
+  --mint:#187F74;
+  --peach:#AE6455;
+  --blue:#3E76AE;
+  --shadow:0 8px 32px rgba(43,75,95,.055);
+}
+html{background:var(--bg)}
+body{
+  background:radial-gradient(circle at 90% 0%,rgba(194,233,225,.36),transparent 26rem),
+             linear-gradient(180deg,#FAFCFE 0%,var(--bg) 40rem);
+  color:var(--text);
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{
+  outline:2px solid #188D79;outline-offset:3px;
+}
+.topbar{border-bottom:1px solid var(--line)}
+.brand-mark{
+  background:#DDF3ED;color:#147564;
+  box-shadow:inset 0 0 0 1px #BCE6D8;
+}
+.brand-title{color:#223449}
+.brand-title span{color:var(--accent)}
+.brand-sub{color:#6E8091}
+.icon-button{
+  background:#FFFFFF;
+  border:1px solid #DCE6EC;
+  color:#4E6576;
+  box-shadow:0 2px 8px rgba(24,60,72,.04);
+}
+.icon-button:hover{border-color:#94C9BA;background:#F5FAF8}
+.eyebrow{color:#287C70}
+.datebar h1,h1{color:#25364A}
+.muted{color:var(--muted)}
+.today-pill{
+  background:#E9F7F2;
+  border:1px solid #CBE9DD;
+  color:#126D60;
+}
+.today-pill:hover{background:#DDF1E9}
+.date-controls button,.week-switch button{
+  background:#FFFFFF;color:#405B6C;border:1px solid var(--line);
+  box-shadow:0 2px 8px rgba(24,60,72,.035);
+}
+.date-controls input{
+  background:#FFFFFF;color:#2B4051;border:1px solid var(--line);
+  box-shadow:0 2px 8px rgba(24,60,72,.025);
+}
+.overview{
+  background:linear-gradient(115deg,#F0FAF6 0%,#FFFFFF 76%);
+  border:1px solid #D6EAE2;
+  border-radius:19px;
+  box-shadow:0 9px 26px rgba(31,108,89,.055);
+}
+.ring{box-shadow:0 0 0 1px #D7E9E2 inset}
+.ring>div{background:#FFFFFF}
+.ring strong{color:#243E41}
+.ring span{color:#697F81}
+.tag{
+  background:#E5F5EE;
+  border:1px solid #C6E5D8;
+  color:#17695D;
+}
+.overview-details h2{color:#26463E}
+.overview-details>p{color:#667D7C}
+.mini-progress{background:#DCECE5}
+.overview-details #progressRatio{color:#54716B;font-weight:700}
+.section-heading h2{color:#24384D}
+.section-heading span{color:#698294}
+.monthly-heading{
+  border-top:1px solid #E2EAF0;
+  padding-top:24px;
+  margin-top:31px;
+}
+.monthly-heading h2{font-size:17px}
+.monthly-heading span{
+  border:1px solid #D6E7E2;
+  background:#F0F8F5;
+  color:#42806F;
+  padding:6px 10px;
+  border-radius:99px;
+  font-size:11px;
+  font-weight:800;
+}
+.task-card{
+  background:#FFFFFF;
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 3px 14px rgba(42,70,87,.04);
+}
+.task-card.expanded,#view-today .task-card.expanded{
+  border-color:#A7D4C5;
+  box-shadow:0 6px 24px rgba(28,98,85,.075);
+}
+.task-head{background:transparent}
+.task-title h3{color:#26384A;font-size:16px}
+.task-title p{color:#748596;font-size:12px}
+.task-kicker{color:#658293;font-size:10px}
+.task-icon{border-radius:12px}
+.task-icon.gym{background:#E8F5EE;color:#197864}
+.task-icon.chore{background:#FCF4E7;color:#A5732D}
+.task-icon.study{background:#EAF3FC;color:#396EA9}
+.task-icon.vocab{background:#EAF7F1;color:#23816E}
+.task-icon.game{background:#F3EEFA;color:#8264A6}
+.task-icon.sleep{background:#E9F5FA;color:#347C96}
+.task-icon.inbody{background:#E8F6F2;color:#217B70}
+.switch-check span{
+  background:#F7FAFC;
+  border:1px solid #D9E5EB;
+  color:#667A86;
+  border-radius:9px;
+}
+.switch-check input:checked+span{
+  color:#FFFFFF;
+  background:#177D6C;
+  border-color:#177D6C;
+}
+.switch-check input:focus-visible+span{outline-color:#147F6C}
+#view-today .task-collapse-btn{
+  border:1px solid #D8E3E8;
+  border-radius:10px;
+  background:#F5F8FA;
+  color:#526C7B;
+}
+#view-today .task-card.expanded .task-collapse-btn{
+  background:#E8F6F1;color:#187D6B;
+  border-color:#C6E6DA;
+}
+.task-body details{border-top:1px solid #E4ECF0}
+.task-body summary,.insight-card details summary,
+#gymDetails>summary,#bodyDetails>summary{
+  color:#25594D;
+}
+.field-grid label,.auth-form label,
+.vocab-entry label,.input-label,.exercise-name-label,
+.exercise-values label,.body-input-grid label,.body-memo-label{
+  color:#485E71;
+  font-size:12px;
+}
+.field-grid label span,.vocab-entry label span,.body-input-grid label span,.body-memo-label span{
+  color:#8295A5;
+}
+.field-grid input,.full-input,.auth-form input,.exercise-input,
+.vocab-entry input,.exercise-card .exercise-input,
+.body-input-grid input,.body-memo-label input{
+  background:#FAFCFD;
+  border:1px solid #D5E1E8;
+  color:#293C4D;
+  box-shadow:inset 0 1px 2px rgba(25,60,76,.025);
+}
+.field-grid input::placeholder,.full-input::placeholder,
+.auth-form input::placeholder,.vocab-entry input::placeholder,
+.exercise-card .exercise-input::placeholder,
+.body-input-grid input::placeholder,.body-memo-label input::placeholder{
+  color:#8295A4;opacity:1;
+}
+.field-grid input:focus,.full-input:focus,.auth-form input:focus,
+.vocab-entry input:focus,.exercise-card .exercise-input:focus,
+.body-input-grid input:focus,.body-memo-label input:focus{
+  background:#FFFFFF;border-color:#79BCA8;
+  outline:2px solid rgba(23,123,108,.16);outline-offset:0;
+}
+.tiny-note{color:#657C8D!important}
+.feedback{color:#637F87}
+.feedback.good,.success-line{color:#187968!important}
+.feedback.warn{color:#AE604A}
+.secondary-link{color:#24776C}
+.save-status{color:#688895}
+.bottom-nav{
+  background:rgba(255,255,255,.96);
+  border-top:1px solid #DDE8ED;
+  box-shadow:0 -5px 25px rgba(38,72,90,.045);
+}
+.bottom-nav button{color:#8295A6}
+.bottom-nav button.active{color:#147D6E}
+.week-day{
+  background:#FFFFFF;border:1px solid #DDE6EC;
+  color:#263C4B;
+  border-radius:12px;
+}
+.week-day.active{
+  background:#ECF9F4;border-color:#89CCB5;
+}
+.week-day span{color:#698194}
+.week-day em{background:#D7E3E8}
+.week-day em.hit{background:#1C987E}
+.insight-card,.stat-card{
+  background:#FFFFFF;
+  border:1px solid #DEE7ED;
+  border-radius:16px;
+  box-shadow:0 3px 15px rgba(28,69,86,.04);
+}
+.insight-card h2{color:#263A4D}
+.insight-card p{color:#647789}
+.summary-cell{
+  background:#F5F8FA;
+  border:1px solid #EBF0F4;
+}
+.summary-cell span,.stat-card span{color:#738698}
+.summary-cell strong,.stat-card strong,.insight-card strong{color:#26384B}
+.stat-card small{color:#167968}
+.chart-item .bar{background:#DCE5E9}
+.chart-item .bar.filled{background:#269F87}
+.chart-item span{color:#75889A}
+.cloud-status{
+  background:#F4FAF8;border:1px solid #D5EAE2;
+  color:#3F665C!important;
+}
+.cloud-status.error{
+  background:#FFF6F3;border-color:#F0D8CE;
+  color:#A35643!important;
+}
+.primary-btn{
+  background:#157F6B;
+  border:1px solid #157F6B;
+  color:#FFFFFF;
+  border-radius:10px;
+}
+.primary-btn:hover{background:#106A5B;border-color:#106A5B}
+.ghost-btn{
+  background:#F3F8F7;
+  color:#246E60;
+  border:1px solid #CFE5DE;
+  border-radius:10px;
+}
+.ghost-btn:hover{background:#E9F5F1;border-color:#A7D6C7}
+.text-btn{color:#627D8A}
+.workout-guide{
+  background:#F2FAF7;
+  border:1px solid #DEEBE5;
+}
+.record-count{
+  background:#EAF6F1;
+  color:#227A6C;
+  border:1px solid #D0E7DD;
+}
+.exercise-card{
+  background:#FAFCFD;
+  border:1px solid #DDE7EB;
+  box-shadow:0 2px 10px rgba(29,74,93,.035);
+}
+.exercise-number{color:#298675}
+.exercise-remove{
+  background:#FFF5F2;
+  border:1px solid #EFD7CF;
+  color:#A65C48;
+}
+.exercise-remove:hover{background:#FCEAE5}
+.exercise-card .exercise-input,
+.body-input-grid input,.body-memo-label input{
+  background:#FFFFFF;
+  border:1px solid #D5E1E8;
+  color:#263B4C;
+}
+.empty-state{color:#698393;border:1px dashed #C7D7DC;background:#F9FBFC}
+.inbody-card{border-color:#DCE8E3}
+.body-status{color:#237A6B}
+.body-latest{
+  background:#F0F9F6;
+  border:1px solid #D4EAE0;
+  color:#34675C;
+}
+.body-delta{color:#247A67}
+.body-summary-card{
+  background:#F4F9F7;
+  border:1px solid #DCEBE4;
+}
+.body-summary-card span{color:#66897D}
+.body-summary-card strong{color:#263C4A}
+.body-summary-card small{color:#287969}
+.body-history-row{
+  background:#FBFDFD;
+  border:1px solid #DCE6EB;
+  color:#26394A;
+}
+.body-history-row:hover,.body-history-row:focus-visible{
+  background:#F0FAF6;
+  border-color:#9DCEBC;
+}
+.body-history-numbers{color:#5A7584}
+.history-heading{color:#294052}
+@media(max-width:600px){
+  .field-grid.time-grid input[type="time"]{
+    background:#FAFCFD;
+    border:1px solid #D5E1E8;
+    color:#293C4D;
+    font-size:16px;
+  }
+  #view-today .task-title h3{font-size:14px}
+  #view-today .task-title p{font-size:11px}
+  #view-today .task-card .task-head{gap:9px}
+}
+@media(max-width:430px){
+  .overview{border-radius:17px}
+  .task-card{border-radius:14px}
+  #view-today .task-card .task-head{padding-left:13px;padding-right:13px}
+  .body-summary-card{background:#F4F9F7}
+}
