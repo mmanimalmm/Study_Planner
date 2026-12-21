@@ -84,7 +84,7 @@ const diff=b-a;return diff>0&&diff<=960?diff:null
 function gameOnTime(t){const m=minutes(t);return m!==null&&m>=720&&m<=1380}
 function updateProgress(){
 const c=completion(selected),pct=Math.round(c.done/c.total*100);
-$('progressRing').style.background='conic-gradient(var(--accent) 0% '+pct+'%,#445a4f '+pct+'% 100%)';
+$('progressRing').style.background='conic-gradient(var(--accent) 0% '+pct+'%,#D8E7E3 '+pct+'% 100%)';
 $('progressPercent').textContent=pct+'%';$('progressBar').style.width=pct+'%';
 $('progressRatio').textContent=c.done+' / '+c.total+' 완료';
 $('progressTitle').textContent=pct===100?'오늘의 목표 달성!':c.done?'좋아, '+c.done+'개 해냈어':'어제보다 한 가지 더';
