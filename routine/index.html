@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101a22">
+<meta name="theme-color" content="#F6F8FB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="루틴온">
@@ -13,9 +13,9 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=7">
+<link rel="stylesheet" href="./styles.css?v=8">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
-<script defer src="./app.js?v=6"></script>
+<script defer src="./app.js?v=7"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -52,6 +52,27 @@
     </div>
   </section>
 
+  <section class="task-card">
+    <div class="task-head"><div class="task-icon chore">⌂</div><div class="task-title"><div class="task-kicker">하루 하나</div><h3>집안일 한 가지</h3><p>작은 집안일 하나만 완료해도 성공</p></div><label class="switch-check"><input type="checkbox" id="choreDone"><span>완료</span></label></div>
+    <div class="task-body"><label class="input-label" for="choreText">오늘 할 일</label><input class="full-input" type="text" id="choreText" maxlength="100" list="choreSuggestions" placeholder="예: 설거지, 쓰레기 버리기, 빨래 개기"><datalist id="choreSuggestions"><option value="설거지"><option value="쓰레기 버리기"><option value="빨래 개기"><option value="청소기 돌리기"><option value="화장실 정리"></datalist></div>
+  </section>
+  <section class="task-card" id="studyCard">
+    <div class="task-head"><div class="task-icon study">{ }</div><div class="task-title"><div class="task-kicker" id="studySchedule">학습</div><h3>Python · 성장 기록</h3><p>평일 점심 30분 · 코드 직접 실행하기</p></div><label class="switch-check"><input type="checkbox" id="studyDone"><span>완료</span></label></div>
+    <div class="task-body"><div class="field-grid"><label>공부한 시간 <span>분</span><input type="number" id="studyMinutes" min="0" max="1440" step="5" inputmode="numeric" placeholder="30"></label><label>공부한 내용 <span>선택</span><input type="text" id="studyTopic" maxlength="100" placeholder="예: Day 2 f-string"></label></div><a class="secondary-link" href="../" target="_blank" rel="noopener noreferrer">Study Planner 열기 ↗</a></div>
+  </section>
+  <section class="task-card" id="vocabCard">
+    <div class="task-head"><div class="task-icon vocab">Aa</div><div class="task-title"><div class="task-kicker">매일의 주요 목표 · 영단어 공부</div><h3>말해보카 하기</h3><p>하루 10분이라도 영어 단어 복습하기</p></div><label class="switch-check"><input type="checkbox" id="vocabDone"><span>완료</span></label></div>
+    <div class="task-body"><div class="vocab-entry"><label>공부한 시간 <span>분 · 선택</span><input type="number" id="vocabMinutes" min="0" max="1440" step="1" inputmode="numeric" placeholder="예: 10"></label><p class="feedback">완료를 체크하면 오늘의 달성률에 반영돼.</p></div></div>
+  </section>
+  <section class="task-card">
+    <div class="task-head"><div class="task-icon game">◈</div><div class="task-title"><div class="task-kicker">즐기는 시간도 계획적으로</div><h3>게임 · 22:00–23:00</h3><p>게임을 즐기되 23시에는 마무리</p></div><label class="switch-check"><input type="checkbox" id="gameDone"><span>기록</span></label></div>
+    <div class="task-body"><div class="field-grid time-grid"><label>실제 시작 <span>시각</span><input type="time" id="gameStart"></label><label>실제 종료 <span>시각</span><input type="time" id="gameEnd"></label></div><p class="feedback" id="gameFeedback">종료 시각을 기록하면 23시 목표를 확인해줄게.</p></div>
+  </section>
+  <section class="task-card">
+    <div class="task-head"><div class="task-icon sleep">☾</div><div class="task-title"><div class="task-kicker">내일의 에너지를 위해</div><h3>수면 · 23:30 취침 목표</h3><p>기상 목표 06:50–07:10</p></div><label class="switch-check"><input type="checkbox" id="sleepDone"><span>기록</span></label></div>
+    <div class="task-body"><div class="field-grid time-grid"><label>잠자리에 든 시각 <span>실제</span><input type="time" id="bedtime"></label><label>다음 날 일어난 시각 <span>실제</span><input type="time" id="wakeTime"></label></div><p class="feedback" id="sleepFeedback">두 시각을 기록하면 누워 있었던 시간을 계산해줄게. 실제 수면시간과는 다를 수 있어.</p></div>
+  </section>
+  <div class="section-heading monthly-heading"><h2>월간 체크</h2><span>약 4주에 한 번</span></div>
   <section class="task-card inbody-card" id="bodyCard">
     <div class="task-head">
       <div class="task-icon inbody" aria-hidden="true">◎</div>
@@ -76,26 +97,6 @@
       <div class="body-latest" id="bodyLatest">첫 인바디를 기록해 봐.</div>
       <p class="body-delta" id="bodyDelta"></p>
     </div>
-  </section>
-  <section class="task-card">
-    <div class="task-head"><div class="task-icon chore">⌂</div><div class="task-title"><div class="task-kicker">하루 하나</div><h3>집안일 한 가지</h3><p>작은 집안일 하나만 완료해도 성공</p></div><label class="switch-check"><input type="checkbox" id="choreDone"><span>완료</span></label></div>
-    <div class="task-body"><label class="input-label" for="choreText">오늘 할 일</label><input class="full-input" type="text" id="choreText" maxlength="100" list="choreSuggestions" placeholder="예: 설거지, 쓰레기 버리기, 빨래 개기"><datalist id="choreSuggestions"><option value="설거지"><option value="쓰레기 버리기"><option value="빨래 개기"><option value="청소기 돌리기"><option value="화장실 정리"></datalist></div>
-  </section>
-  <section class="task-card" id="studyCard">
-    <div class="task-head"><div class="task-icon study">{ }</div><div class="task-title"><div class="task-kicker" id="studySchedule">학습</div><h3>Python · 성장 기록</h3><p>평일 점심 30분 · 코드 직접 실행하기</p></div><label class="switch-check"><input type="checkbox" id="studyDone"><span>완료</span></label></div>
-    <div class="task-body"><div class="field-grid"><label>공부한 시간 <span>분</span><input type="number" id="studyMinutes" min="0" max="1440" step="5" inputmode="numeric" placeholder="30"></label><label>공부한 내용 <span>선택</span><input type="text" id="studyTopic" maxlength="100" placeholder="예: Day 2 f-string"></label></div><a class="secondary-link" href="../" target="_blank" rel="noopener noreferrer">Study Planner 열기 ↗</a></div>
-  </section>
-  <section class="task-card" id="vocabCard">
-    <div class="task-head"><div class="task-icon vocab">Aa</div><div class="task-title"><div class="task-kicker">매일의 주요 목표 · 영단어 공부</div><h3>말해보카 하기</h3><p>하루 10분이라도 영어 단어 복습하기</p></div><label class="switch-check"><input type="checkbox" id="vocabDone"><span>완료</span></label></div>
-    <div class="task-body"><div class="vocab-entry"><label>공부한 시간 <span>분 · 선택</span><input type="number" id="vocabMinutes" min="0" max="1440" step="1" inputmode="numeric" placeholder="예: 10"></label><p class="feedback">완료를 체크하면 오늘의 달성률에 반영돼.</p></div></div>
-  </section>
-  <section class="task-card">
-    <div class="task-head"><div class="task-icon game">◈</div><div class="task-title"><div class="task-kicker">즐기는 시간도 계획적으로</div><h3>게임 · 22:00–23:00</h3><p>게임을 즐기되 23시에는 마무리</p></div><label class="switch-check"><input type="checkbox" id="gameDone"><span>기록</span></label></div>
-    <div class="task-body"><div class="field-grid time-grid"><label>실제 시작 <span>시각</span><input type="time" id="gameStart"></label><label>실제 종료 <span>시각</span><input type="time" id="gameEnd"></label></div><p class="feedback" id="gameFeedback">종료 시각을 기록하면 23시 목표를 확인해줄게.</p></div>
-  </section>
-  <section class="task-card">
-    <div class="task-head"><div class="task-icon sleep">☾</div><div class="task-title"><div class="task-kicker">내일의 에너지를 위해</div><h3>수면 · 23:30 취침 목표</h3><p>기상 목표 06:50–07:10</p></div><label class="switch-check"><input type="checkbox" id="sleepDone"><span>기록</span></label></div>
-    <div class="task-body"><div class="field-grid time-grid"><label>잠자리에 든 시각 <span>실제</span><input type="time" id="bedtime"></label><label>다음 날 일어난 시각 <span>실제</span><input type="time" id="wakeTime"></label></div><p class="feedback" id="sleepFeedback">두 시각을 기록하면 누워 있었던 시간을 계산해줄게. 실제 수면시간과는 다를 수 있어.</p></div>
   </section>
   <p class="save-status" id="saveStatus" role="status" aria-live="polite">이 기기에 자동 저장됩니다.</p>
 </section>
