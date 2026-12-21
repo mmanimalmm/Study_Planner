@@ -1,5 +1,5 @@
-const CACHE='routine-on-static-v7';
-const SHELL=['./','./index.html','./styles.css?v=6','./app.js?v=5','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png'];
+const CACHE='routine-on-static-v8';
+const SHELL=['./','./index.html','./styles.css?v=7','./app.js?v=6','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
