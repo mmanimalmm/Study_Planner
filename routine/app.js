@@ -228,7 +228,7 @@ function renderBodyHistory(){
     const right=document.createElement('span');right.className='body-history-numbers';
     right.textContent='체중 '+bodyFormat(body.weight,'kg')+' · 근육 '+bodyFormat(body.muscle,'kg')+' · 체지방률 '+bodyFormat(body.fatPct,'%');
     item.append(left,right);
-    item.onclick=()=>{selected=day;weekBase=day;show('today');$('bodyCard').scrollIntoView({block:'start',behavior:'smooth'})};
+    item.onclick=()=>{selected=day;weekBase=day;show('today');setCardExpanded($('bodyCard'),true);$('bodyCard').scrollIntoView({block:'start',behavior:'smooth'})};
     root.append(item);
   });
 }
@@ -240,6 +240,47 @@ for(const [field] of bodyFields){
   });
 }
 $('body-memo').addEventListener('input',e=>edit('body','memo',e.target.value));
+/* Daily routine accordion: keep all tasks visible as compact headers and
+   expand only the section being edited. Checkbox taps never toggle the panel. */
+function setCardExpanded(card,expanded){
+  if(!card)return;
+  if(expanded){
+    document.querySelectorAll('#view-today .task-card').forEach(other=>{
+      if(other!==card)setCardExpanded(other,false);
+    });
+  }
+  const panel=card.querySelector('.task-body');
+  const button=card.querySelector('.task-collapse-btn');
+  if(!panel||!button)return;
+  panel.hidden=!expanded;
+  card.classList.toggle('expanded',expanded);
+  button.setAttribute('aria-expanded',String(expanded));
+  const title=card.querySelector('.task-title h3')?.textContent||'메뉴';
+  button.setAttribute('aria-label',title+(expanded?' 접기':' 펼치기'));
+}
+function setupCollapsibleCards(){
+  document.querySelectorAll('#view-today .task-card').forEach((card,i)=>{
+    const head=card.querySelector('.task-head');
+    const panel=card.querySelector('.task-body');
+    if(!head||!panel)return;
+    if(!panel.id)panel.id='routine-panel-'+(i+1);
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='task-collapse-btn';
+    button.textContent='⌄';
+    button.setAttribute('aria-controls',panel.id);
+    head.insertBefore(button,head.querySelector('.switch-check'));
+    button.addEventListener('click',event=>{
+      event.stopPropagation();
+      setCardExpanded(card,panel.hidden);
+    });
+    head.addEventListener('click',event=>{
+      if(event.target.closest('button,input,label,a'))return;
+      setCardExpanded(card,panel.hidden);
+    });
+    setCardExpanded(card,false);
+  });
+}
 function renderToday(){
 const r=entry(),p=plan(selected),preset=workoutForDay(selected);
 $('dateInput').value=selected;
@@ -587,5 +628,5 @@ if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))s
 status('클라우드 연결 준비 완료. 계정을 로그인하면 기록을 가져올 수 있어.');
 }else status('오프라인 모드 · 클라우드 라이브러리를 불러오지 못했어. 로컬 기록은 이용 가능해.');
 }catch(e){status('클라우드 초기화 실패: '+e.message,true)}
-renderToday();show('today');
+setupCollapsibleCards();renderToday();show('today');
 })();
