@@ -3,7 +3,7 @@
 'use strict';
 const URL='https://rrjrtcpfluzahtaelwna.supabase.co';
 const PUBLIC_KEY='sb_publishable_mKRYWFWh5Eb1R9FvW1ADVw_FIA8cYeW';
-const KEY='routine-on-v1',PENDING_KEY='routine-on-pending-v1';
+const KEY='routine-on-v1',PENDING_KEY='routine-on-pending-v1',THEME_KEY='routine-on-theme';
 const fields=['gym','chore','study','vocab','game','sleep'];
 const labels={gym:'헬스장',chore:'집안일',study:'Python',vocab:'말해보카',game:'게임',sleep:'수면'};
 /* 0=Sunday ... 6=Saturday. Sets and reps are gentle return-to-training targets, not 1RM prescriptions. */
@@ -84,7 +84,7 @@ const diff=b-a;return diff>0&&diff<=960?diff:null
 function gameOnTime(t){const m=minutes(t);return m!==null&&m>=720&&m<=1380}
 function updateProgress(){
 const c=completion(selected),pct=Math.round(c.done/c.total*100);
-$('progressRing').style.background='conic-gradient(var(--accent) 0% '+pct+'%,#D8E7E3 '+pct+'% 100%)';
+$('progressRing').style.background='conic-gradient(var(--accent) 0% '+pct+'%,var(--progress-track) '+pct+'% 100%)';
 $('progressPercent').textContent=pct+'%';$('progressBar').style.width=pct+'%';
 $('progressRatio').textContent=c.done+' / '+c.total+' 완료';
 $('progressTitle').textContent=pct===100?'오늘의 목표 달성!':c.done?'좋아, '+c.done+'개 해냈어':'어제보다 한 가지 더';
@@ -104,7 +104,7 @@ function saveExerciseList(list){
   if(!records[selected])records[selected]=base(selected);
   if(!records[selected].gym)records[selected].gym=base(selected).gym;
   records[selected].gym.exercises=list;
-  pending.add(selected);saveLocal();schedulePush();
+  pending.add(selected);saveLocal();schedulePush();refreshLauncher();
 }
 function activeExercises(){
   const saved=records[selected]?.gym?.exercises;
@@ -257,6 +257,7 @@ function setCardExpanded(card,expanded){
   button.setAttribute('aria-expanded',String(expanded));
   const title=card.querySelector('.task-title h3')?.textContent||'메뉴';
   button.setAttribute('aria-label',title+(expanded?' 접기':' 펼치기'));
+  refreshLauncher();
 }
 function setupCollapsibleCards(){
   document.querySelectorAll('#view-today .task-card').forEach((card,i)=>{
@@ -281,6 +282,65 @@ function setupCollapsibleCards(){
     setCardExpanded(card,false);
   });
 }
+
+/* Navigation-first routine launcher: icons stay visible, one record panel opens. */
+function refreshLauncher(){
+  let selectedName='';
+  document.querySelectorAll('#routineLauncher .routine-tile').forEach(tile=>{
+    const card=$(tile.getAttribute('aria-controls'));
+    const active=!!card?.classList.contains('expanded');
+    const done=tile.dataset.section==='body'
+      ?measuredDays().some(item=>item.day===selected)
+      :!!entry()[tile.dataset.section]?.done;
+    tile.classList.toggle('selected',active);
+    tile.classList.toggle('completed',done);
+    tile.setAttribute('aria-expanded',String(active));
+    tile.setAttribute('aria-pressed',String(active));
+    const name=tile.querySelector('.routine-tile-name')?.textContent||'메뉴';
+    tile.setAttribute('aria-label',name+(active?' 기록 닫기':' 기록 열기')+(done?' · 완료':''));
+    if(active)selectedName=name;
+  });
+  const heading=document.querySelector('#view-today .monthly-heading');
+  if(heading)heading.classList.toggle('hidden',!$('bodyCard').classList.contains('expanded'));
+  $('routineLauncherHelp').textContent=selectedName
+    ?selectedName+' 기록이 열렸어. 다른 아이콘을 눌러 전환할 수 있어.'
+    :'아이콘을 누르면 기록 메뉴가 펼쳐져.';
+}
+function setupLauncher(){
+  document.querySelectorAll('#routineLauncher .routine-tile').forEach(tile=>{
+    tile.addEventListener('click',()=>{
+      const card=$(tile.getAttribute('aria-controls'));
+      if(!card)return;
+      const willOpen=!card.classList.contains('expanded');
+      setCardExpanded(card,willOpen);
+      if(willOpen){
+        const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        card.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'});
+      }
+    });
+  });
+  refreshLauncher();
+}
+function applyTheme(theme,storePreference=true){
+  const mode=theme==='dark'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',mode);
+  const button=$('themeToggle');
+  button.textContent=mode==='dark'?'☀':'☾';
+  const description=mode==='dark'?'라이트 모드 켜기':'다크 모드 켜기';
+  button.setAttribute('aria-label',description);
+  button.setAttribute('title',description);
+  button.setAttribute('aria-pressed',String(mode==='dark'));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',mode==='dark'?'#17232B':'#F6F8FB');
+  if(storePreference)try{localStorage.setItem(THEME_KEY,mode)}catch(_){}
+}
+function setupTheme(){
+  let chosen='light';
+  try{chosen=localStorage.getItem(THEME_KEY)||'light'}catch(_){}
+  applyTheme(chosen,false);
+  $('themeToggle').addEventListener('click',()=>{
+    applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+  });
+}
 function renderToday(){
 const r=entry(),p=plan(selected),preset=workoutForDay(selected);
 $('dateInput').value=selected;
@@ -296,7 +356,7 @@ for(const [id,val] of [
 ['studyMinutes',r.study?.minutes],['studyTopic',r.study?.topic],['vocabMinutes',r.vocab?.minutes],
 ['gameStart',r.game?.start],['gameEnd',r.game?.end],['bedtime',r.sleep?.bed],['wakeTime',r.sleep?.wake]
 ])setValue(id,val);
-renderMachines();renderBodyInputs();updateProgress();updateFeedback();
+renderMachines();renderBodyInputs();updateProgress();updateFeedback();refreshLauncher();
 }
 function changeDate(offset){selected=addDays(selected,offset);weekBase=selected;renderToday()}
 function show(view){
@@ -628,5 +688,5 @@ if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))s
 status('클라우드 연결 준비 완료. 계정을 로그인하면 기록을 가져올 수 있어.');
 }else status('오프라인 모드 · 클라우드 라이브러리를 불러오지 못했어. 로컬 기록은 이용 가능해.');
 }catch(e){status('클라우드 초기화 실패: '+e.message,true)}
-setupCollapsibleCards();renderToday();show('today');
+setupTheme();setupCollapsibleCards();setupLauncher();renderToday();show('today');
 })();
