@@ -113,3 +113,45 @@
  .inbody-card .task-head{align-items:flex-start}
  .inbody-card .record-count{font-size:9px;padding:4px 7px}
 }
+
+/* Daily accordion: collapsed by default, whole heading opens, checkboxes stay available. */
+#view-today .task-card .task-body[hidden]{display:none!important}
+#view-today .task-card:not(.expanded) .task-head{padding-top:14px;padding-bottom:14px}
+#view-today .task-card:not(.expanded) .task-title p{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#view-today .task-card.expanded{border-color:#57735d;box-shadow:0 6px 22px #050e152f}
+#view-today .task-head{cursor:pointer}
+#view-today .task-head .switch-check{cursor:pointer}
+#view-today .task-collapse-btn{
+  flex:0 0 34px;
+  width:34px;
+  height:38px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:1px solid #405a5d;
+  border-radius:10px;
+  background:#23373c;
+  color:var(--mint);
+  font-size:23px;
+  line-height:1;
+  font-weight:800;
+  transition:transform .15s ease,background .15s ease;
+}
+#view-today .task-card.expanded .task-collapse-btn{
+  transform:rotate(180deg);
+  background:#304b40;
+  color:var(--accent);
+}
+#view-today .task-collapse-btn:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+#view-today .inbody-card .task-head>.record-count{display:none}
+@media(max-width:430px){
+  #view-today .task-card:not(.expanded) .task-head{padding-top:12px;padding-bottom:12px}
+  #view-today .task-head{gap:7px}
+  #view-today .task-collapse-btn{width:30px;flex-basis:30px;height:35px;font-size:21px}
+  #view-today .task-title{min-width:0}
+}
