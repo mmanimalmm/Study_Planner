@@ -467,3 +467,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
   #view-today .task-card .task-head{padding-left:13px;padding-right:13px}
   .body-summary-card{background:#F4F9F7}
 }
+
+/* Readability pass: darker secondary text for comfortable daylight viewing. */
+.task-title p{color:#586D7E}
+.task-kicker,.brand-sub{color:#577082}
+.section-heading span,.datebar .muted{color:#5C7182}
+.bottom-nav button{color:#5E7183}
+.week-day span,.stat-card span,.summary-cell span{color:#63778A}
+.field-grid input::placeholder,.full-input::placeholder,
+.auth-form input::placeholder,.vocab-entry input::placeholder,
+.exercise-card .exercise-input::placeholder,
+.body-input-grid input::placeholder,.body-memo-label input::placeholder{
+  color:#64798B;
+}
+.tiny-note{color:#5A7082!important}
+.chart-item span,.save-status{color:#5B7183}
+.body-history-numbers{color:#536C7E}
+@media(max-width:600px){
+ #view-today .task-title p{color:#5E7283}
+}
