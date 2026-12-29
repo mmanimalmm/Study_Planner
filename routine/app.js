@@ -343,6 +343,267 @@ function setupTheme(){
     applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
   });
 }
+
+/* A dedicated project and personal-goal planner.
+   Optional plans[] entries are kept in the existing date-keyed record JSON.
+   This is compatible with original RoutineOn local and cloud backups. */
+const planCategories={project:'프로젝트',content:'콘텐츠',study:'공부',personal:'개인 생활',other:'기타'};
+const planStatuses={todo:'할 일',doing:'진행 중',done:'완료'};
+let editingPlan=null,calendarMonth=selected.slice(0,7);
+const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(fromKey(s).getTime())&&dateKey(fromKey(s))===s;
+function allPersonalPlans(){
+  const list=[];
+  for(const [day,r] of Object.entries(records)){
+    if(!validDay(day)||!Array.isArray(r?.plans))continue;
+    for(const item of r.plans){
+      if(item&&typeof item==='object'&&typeof item.title==='string'&&item.title.trim())
+        list.push({day,item});
+    }
+  }
+  return list;
+}
+function planSort(a,b){
+  const ad=a.item.status==='done',bd=b.item.status==='done';
+  if(ad!==bd)return ad?1:-1;
+  const da=a.item.scheduled||a.item.due||'9999-12-31';
+  const db=b.item.scheduled||b.item.due||'9999-12-31';
+  if(da!==db)return da.localeCompare(db);
+  if(!ad){const aDoing=a.item.status==='doing',bDoing=b.item.status==='doing';if(aDoing!==bDoing)return aDoing?-1:1;}
+  return String(b.item.createdAt||b.day).localeCompare(String(a.item.createdAt||a.day));
+}
+function planCollection(){return allPersonalPlans().sort(planSort)}
+function plansForDate(day){return planCollection().filter(({item})=>item.scheduled===day||item.due===day)}
+function planNewId(){return 'plan-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11)}
+function persistPlan(day,update){
+  if(!records[day])records[day]=base(day);
+  if(!Array.isArray(records[day].plans))records[day].plans=[];
+  update(records[day].plans);
+  pending.add(day);saveLocal();schedulePush();
+  renderPlanPreview();
+  if(!$('view-plans').classList.contains('hidden'))renderPlanList();
+  if(!$('view-week').classList.contains('hidden'))renderCalendar();
+}
+function addPersonalPlan({title,note='',scheduled='',due='',category='project'}){
+  const clean=String(title||'').trim().slice(0,100);
+  if(!clean)return false;
+  const when=validDay(scheduled)?scheduled:'';
+  const deadline=validDay(due)?due:'';
+  const day=when||todayKey();
+  const now=new Date().toISOString();
+  persistPlan(day,plans=>plans.push({
+    id:planNewId(),title:clean,note:String(note||'').trim().slice(0,500),
+    scheduled:when,due:deadline,
+    category:planCategories[category]?category:'other',
+    status:'todo',createdAt:now,updatedAt:now
+  }));
+  return true;
+}
+function changePersonalPlan(day,id,changes){
+  persistPlan(day,plans=>{
+    const item=plans.find(x=>x&&x.id===id);
+    if(item)Object.assign(item,changes,{updatedAt:new Date().toISOString()});
+  });
+}
+function resetPlanForm(){
+  editingPlan=null;
+  $('planForm').reset();
+  $('planDate').value=selected;
+  $('planSubmit').textContent='+ 계획 추가';
+  $('planCancelEdit').classList.add('hidden');
+  $('planFormHeading').textContent='새 계획 추가';
+}
+function beginPlanEdit(ref){
+  editingPlan={day:ref.day,id:ref.item.id};
+  show('plans');
+  $('planTitle').value=ref.item.title||'';
+  $('planNote').value=ref.item.note||'';
+  $('planDate').value=ref.item.scheduled||'';
+  $('planDue').value=ref.item.due||'';
+  $('planCategory').value=planCategories[ref.item.category]?ref.item.category:'other';
+  $('planSubmit').textContent='변경 사항 저장';
+  $('planCancelEdit').classList.remove('hidden');
+  $('planFormHeading').textContent='계획 수정';
+  $('planFormFeedback').textContent='이 계획의 이름, 날짜, 메모를 수정할 수 있어.';
+  $('planTitle').focus();
+  $('planForm').scrollIntoView({block:'center',behavior:'smooth'});
+}
+function labelPlanDeadline(due){
+  if(!validDay(due))return '';
+  if(due<todayKey())return '마감 지남 · '+due;
+  if(due===todayKey())return '오늘 마감';
+  return '마감 '+due;
+}
+function makePlanEntry(ref,small=false){
+  const {day,item}=ref;
+  const row=document.createElement('article');row.className='personal-plan-row'+(item.status==='done'?' is-done':'');
+  const main=document.createElement('div');main.className='personal-plan-main';
+  const label=document.createElement('strong');label.className='personal-plan-title';label.textContent=item.title;
+  const meta=document.createElement('div');meta.className='personal-plan-meta';
+  const values=[planCategories[item.category]||'기타',item.scheduled?'실행 '+item.scheduled:'날짜 미정',labelPlanDeadline(item.due)].filter(Boolean);
+  values.forEach(value=>{const x=document.createElement('span');x.textContent=value;meta.append(x)});
+  main.append(label,meta);
+  if(item.note&&!small){const note=document.createElement('p');note.className='personal-plan-note';note.textContent=item.note;main.append(note)}
+  const actions=document.createElement('div');actions.className='personal-plan-actions';
+  const state=document.createElement('select');state.className='plan-status-select';state.setAttribute('aria-label',item.title+' 진행 상태');
+  for(const [key,name] of Object.entries(planStatuses)){
+    const opt=document.createElement('option');opt.value=key;opt.textContent=name;state.append(opt);
+  }
+  state.value=planStatuses[item.status]?item.status:'todo';
+  state.addEventListener('change',()=>{
+    changePersonalPlan(day,item.id,{status:state.value,completedAt:state.value==='done'?new Date().toISOString():''});
+  });
+  const edit=document.createElement('button');edit.type='button';edit.className='plan-edit-btn';edit.textContent='수정';edit.setAttribute('aria-label',item.title+' 수정');
+  edit.addEventListener('click',()=>beginPlanEdit(ref));
+  actions.append(state,edit);
+  if(!small){
+    const del=document.createElement('button');del.type='button';del.className='plan-delete-btn';del.textContent='삭제';del.setAttribute('aria-label',item.title+' 삭제');
+    del.addEventListener('click',()=>{
+      if(!window.confirm('"'+item.title+'" 계획을 삭제할까? 삭제 후에는 이 계획을 복구할 수 없어.'))return;
+      persistPlan(day,plans=>{const i=plans.findIndex(x=>x.id===item.id);if(i!==-1)plans.splice(i,1)});
+      if(editingPlan?.id===item.id)resetPlanForm();
+    });
+    actions.append(del);
+  }
+  row.append(main,actions);
+  return row;
+}
+function renderPlanList(){
+  const items=planCollection(),done=items.filter(x=>x.item.status==='done').length;
+  $('planStats').textContent='전체 '+items.length+'개 · 진행 중 '+(items.length-done)+'개 · 완료 '+done+'개';
+  const filter=$('planFilter').value||'active';
+  const shown=items.filter(x=>filter==='all'||(filter==='done'?x.item.status==='done':x.item.status!=='done'));
+  const root=$('planList');root.replaceChildren();
+  if(!shown.length){
+    const p=document.createElement('p');p.className='plan-empty';
+    p.textContent=items.length?'이 상태에 해당하는 계획이 없어.':'아직 등록한 계획이 없어. 블로그 글이나 홈페이지 제작처럼 자유롭게 추가해 봐.';
+    root.append(p);
+  }
+  for(const ref of shown)root.append(makePlanEntry(ref));
+}
+function renderPlanPreview(){
+  const all=planCollection(),inProgress=all.filter(x=>x.item.status!=='done');
+  const chosen=plansForDate(selected),visible=chosen.length?chosen:inProgress;
+  $('quickPlanCount').textContent=inProgress.length+'개 진행 중';
+  const root=$('quickPlanPreview');root.replaceChildren();
+  if(!visible.length){
+    const p=document.createElement('p');p.className='plan-preview-empty';p.textContent='아직 등록한 계획이 없어. 첫 계획을 추가해 봐!';
+    root.append(p);
+  }else{
+    const heading=document.createElement('div');heading.className='plan-preview-caption';heading.textContent=chosen.length?'이 날짜에 등록된 계획':'진행 중인 계획';
+    root.append(heading);
+    for(const ref of visible.slice(0,3)){
+      const item=document.createElement('button');item.type='button';item.className='plan-preview-item'+(ref.item.status==='done'?' is-done':'');
+      const left=document.createElement('span');left.textContent=ref.item.title;
+      const right=document.createElement('small');right.textContent=ref.item.status==='done'?'완료':ref.item.status==='doing'?'진행 중':ref.item.scheduled||'할 일';
+      item.append(left,right);
+      item.addEventListener('click',()=>beginPlanEdit(ref));
+      root.append(item);
+    }
+  }
+}
+function renderCalendar(){
+  const first=calendarMonth+'-01';
+  const firstDate=fromKey(first);
+  const year=firstDate.getFullYear(),month=firstDate.getMonth();
+  $('monthTitle').textContent=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long'}).format(firstDate);
+  const offset=(firstDate.getDay()+6)%7;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const length=offset+daysInMonth>35?42:35;
+  const root=$('calendarGrid');root.replaceChildren();
+  for(let i=0;i<length;i++){
+    const day=addDays(first,i-offset),date=fromKey(day);
+    const btn=document.createElement('button');btn.type='button';
+    btn.className='calendar-day'+(date.getMonth()!==month?' outside':'')+(day===selected?' selected':'')+(day===todayKey()?' today':'');
+    btn.setAttribute('aria-pressed',String(day===selected));
+    btn.setAttribute('aria-label',new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(date));
+    const num=document.createElement('span');num.className='calendar-day-number';num.textContent=date.getDate();
+    const dots=document.createElement('span');dots.className='calendar-day-dots';
+    const types=[];
+    if(plansForDate(day).length)types.push('plan');
+    if(plan(day).gym)types.push('workout');
+    if(fields.some(key=>!!records[day]?.[key]?.done))types.push('done');
+    for(const kind of types){const dot=document.createElement('i');dot.className='calendar-dot '+kind;dot.setAttribute('aria-hidden','true');dots.append(dot)}
+    btn.append(num,dots);
+    btn.addEventListener('click',()=>{
+      selected=day;weekBase=day;calendarMonth=day.slice(0,7);
+      renderCalendar();renderWeek();
+    });
+    root.append(btn);
+  }
+  $('calendarSelectedTitle').textContent=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(fromKey(selected));
+  const routineRoot=$('calendarRoutineList');routineRoot.replaceChildren();
+  const planned=targets(selected);
+  const shown=fields.filter(k=>planned.includes(k)||!!entry(selected)[k]?.done);
+  $('calendarRoutineCount').textContent=shown.filter(k=>entry(selected)[k]?.done).length+' / '+shown.length+' 완료';
+  for(const key of shown){
+    const row=document.createElement('div');row.className='calendar-routine-row';
+    const mark=document.createElement('span');mark.className='calendar-routine-mark'+(entry(selected)[key]?.done?' done':'');mark.textContent=entry(selected)[key]?.done?'✓':'○';
+    const main=document.createElement('div');main.className='calendar-routine-info';
+    const name=document.createElement('strong');name.textContent=labels[key];
+    const detail=document.createElement('small');
+    const r=entry(selected)[key];
+    const information={
+      gym:r?.memo||((workoutForDay(selected)?.short)||'선택 운동'),
+      chore:r?.text||'일상 정리',
+      study:r?.topic||(plan(selected).study?'점심 30분 학습':'자유 학습'),
+      vocab:r?.minutes?String(r.minutes)+'분 기록':'단어 공부',
+      game:r?.end?'종료 '+r.end:'여가 시간 기록',
+      sleep:r?.bed?'취침 '+r.bed:'수면 기록'
+    };
+    detail.textContent=information[key]||'';
+    main.append(name,detail);row.append(mark,main);routineRoot.append(row);
+  }
+  const planRoot=$('calendarPlanList');planRoot.replaceChildren();
+  const dayPlans=plansForDate(selected);
+  if(!dayPlans.length){
+    const p=document.createElement('p');p.className='calendar-empty';p.textContent='이 날짜에 등록된 계획이 없어.';planRoot.append(p);
+  }else{
+    for(const ref of dayPlans)planRoot.append(makePlanEntry(ref,true));
+  }
+}
+function setupPlanner(){
+  $('quickPlanForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const value=$('quickPlanTitle').value.trim();
+    if(!value){$('quickPlanFeedback').textContent='계획 이름을 입력해 줘.';return}
+    addPersonalPlan({title:value,scheduled:selected,category:'personal'});
+    $('quickPlanTitle').value='';
+    $('quickPlanFeedback').textContent='✓ '+selected+'에 계획을 추가했어.';
+  });
+  $('openPlans').onclick=()=>show('plans');
+  $('planForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const title=$('planTitle').value.trim();
+    if(!title){$('planFormFeedback').textContent='계획 이름을 입력해 줘.';return}
+    const changes={title:title.slice(0,100),note:$('planNote').value.trim().slice(0,500),
+      scheduled:validDay($('planDate').value)?$('planDate').value:'',
+      due:validDay($('planDue').value)?$('planDue').value:'',
+      category:planCategories[$('planCategory').value]?$('planCategory').value:'other'};
+    if(editingPlan)changePersonalPlan(editingPlan.day,editingPlan.id,changes);
+    else addPersonalPlan(changes);
+    resetPlanForm();
+    $('planFormFeedback').textContent='✓ 계획이 저장됐어.';
+  });
+  $('planCancelEdit').onclick=()=>{
+    resetPlanForm();$('planFormFeedback').textContent='수정을 취소했어.';
+  };
+  $('planFilter').addEventListener('change',renderPlanList);
+  $('prevMonth').onclick=()=>{
+    const d=fromKey(calendarMonth+'-01');d.setMonth(d.getMonth()-1);
+    calendarMonth=dateKey(d).slice(0,7);renderCalendar();
+  };
+  $('nextMonth').onclick=()=>{
+    const d=fromKey(calendarMonth+'-01');d.setMonth(d.getMonth()+1);
+    calendarMonth=dateKey(d).slice(0,7);renderCalendar();
+  };
+  $('calendarToToday').onclick=()=>{weekBase=selected;show('today')};
+  $('calendarAddPlan').onclick=()=>{
+    show('plans');resetPlanForm();$('planDate').value=selected;
+    $('planTitle').focus();
+  };
+  resetPlanForm();
+  renderPlanPreview();
+}
 function renderToday(){
 const r=entry(),p=plan(selected),preset=workoutForDay(selected);
 $('dateInput').value=selected;
@@ -358,14 +619,15 @@ for(const [id,val] of [
 ['studyMinutes',r.study?.minutes],['studyTopic',r.study?.topic],['vocabMinutes',r.vocab?.minutes],
 ['gameStart',r.game?.start],['gameEnd',r.game?.end],['bedtime',r.sleep?.bed],['wakeTime',r.sleep?.wake]
 ])setValue(id,val);
-renderMachines();renderBodyInputs();updateProgress();updateFeedback();
+renderMachines();renderBodyInputs();updateProgress();updateFeedback();renderPlanPreview();
 }
 function changeDate(offset){selected=addDays(selected,offset);weekBase=selected;renderToday()}
 function show(view){
 document.querySelectorAll('.view').forEach(el=>el.classList.toggle('hidden',el.id!=='view-'+view));
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
 if(view==='today')renderToday();
-if(view==='week')renderWeek();
+if(view==='week'){renderCalendar();renderWeek()}
+if(view==='plans')renderPlanList();
 if(view==='stats')renderStats();
 if(view==='settings')showAccount();
 window.scrollTo({top:0,behavior:'smooth'});
@@ -690,5 +952,5 @@ if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))s
 status('클라우드 연결 준비 완료. 계정을 로그인하면 기록을 가져올 수 있어.');
 }else status('오프라인 모드 · 클라우드 라이브러리를 불러오지 못했어. 로컬 기록은 이용 가능해.');
 }catch(e){status('클라우드 초기화 실패: '+e.message,true)}
-setupTheme();setupCollapsibleCards();setupLauncher();renderToday();show('today');
+setupTheme();setupCollapsibleCards();setupLauncher();setupPlanner();renderToday();show('today');
 })();
