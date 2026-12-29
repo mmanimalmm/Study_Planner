@@ -1,0 +1,61 @@
+/* Personal plans and monthly calendar — companion to RoutineOn's light/dark themes */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.plan-quick-card{margin:20px 0 4px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.plan-quick-head,.plan-editor-heading,.plan-list-heading,.calendar-toolbar,.calendar-day-heading,.calendar-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-overline{font-size:10px;letter-spacing:1px;font-weight:800;color:var(--mint)}
+.plan-quick-head h2{font-size:17px;display:flex;gap:8px;align-items:center;margin:3px 0;color:var(--text)}
+.plan-quick-head p{color:var(--muted);font-size:11px;margin:3px 0}
+.plan-inline-count{color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:5px 9px;border-radius:30px;font-size:10px;font-weight:750}
+.plan-text-link{border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:800;white-space:nowrap;min-height:36px;padding:6px;cursor:pointer}
+.plan-quick-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:14px}
+.plan-quick-form input,.plan-field input,.plan-field textarea,.plan-field select,.plan-filter,.plan-status-select{font:inherit;font-size:13px;min-height:43px;width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
+.plan-quick-form input::placeholder,.plan-field input::placeholder,.plan-field textarea::placeholder{color:var(--muted)}
+.plan-quick-form .primary-btn{min-height:43px}
+.plan-preview-list{display:grid;gap:6px;margin-top:11px}
+.plan-preview-caption,.plan-preview-empty,.plan-feedback{font-size:11px;color:var(--muted);margin:4px 0;line-height:1.5}
+.plan-feedback:empty{display:none}
+.plan-preview-item{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:9px;padding:9px 11px;font:inherit;font-size:12px;cursor:pointer;text-align:left}
+.plan-preview-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plan-preview-item small{font-size:10px;color:var(--muted);white-space:nowrap}
+.plan-preview-item.is-done span{text-decoration:line-through;opacity:.75}
+.plan-editor-card{margin-top:21px}.plan-editor-heading h2,.plan-list-heading h2{color:var(--text);font-size:17px;margin:0 0 11px}
+.plan-form{display:grid;gap:13px}.plan-field{display:block;font-size:12px;color:var(--text);font-weight:750;min-width:0}.plan-field span{font-size:10px;color:var(--muted);font-weight:500}
+.plan-field input,.plan-field select,.plan-field textarea{margin-top:7px}.plan-field textarea{resize:vertical;min-height:75px}
+.plan-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.plan-form-actions{display:flex;gap:9px;flex-wrap:wrap}
+.plan-list-heading{margin:24px 0 13px}.plan-list-heading p{margin:0}.plan-filter{width:119px;min-height:38px;padding:8px}
+.plan-list{display:grid;gap:9px}.plan-empty,.calendar-empty{padding:19px 14px;background:var(--surface);border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px;text-align:center}
+.personal-plan-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.personal-plan-main{flex:1;min-width:0}.personal-plan-title{color:var(--text);font-size:13px;line-height:1.5;overflow-wrap:anywhere}.personal-plan-row.is-done .personal-plan-title{text-decoration:line-through;color:var(--muted)}
+.personal-plan-meta{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:10px;color:var(--muted);margin-top:5px}.personal-plan-note{font-size:12px;line-height:1.55;color:var(--muted);margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.personal-plan-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.plan-status-select{width:auto;min-height:34px;padding:6px;font-size:11px;background:var(--surface-2)}
+.plan-edit-btn,.plan-delete-btn{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);font:inherit;font-size:11px;font-weight:800;min-height:34px;padding:7px 10px}.plan-delete-btn{color:var(--peach)}
+.calendar-card{margin-top:20px}.calendar-toolbar{margin-bottom:17px}.calendar-toolbar h2{font-size:19px;margin:0;color:var(--text)}
+.calendar-arrow{width:38px;height:38px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:23px}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-weekdays{margin-bottom:7px}.calendar-weekdays span{text-align:center;color:var(--muted);font-size:11px;font-weight:800}
+.calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:64px;padding:9px 2px 7px;border:1px solid transparent;border-radius:10px;background:var(--surface-2);color:var(--text);font:inherit;cursor:pointer}
+.calendar-day.outside{opacity:.48;background:transparent}.calendar-day.today{border-color:var(--mint)}.calendar-day.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
+.calendar-day-number{font-size:13px;font-weight:800}.calendar-day-dots{display:flex;align-items:center;justify-content:center;gap:3px;min-height:8px}
+.calendar-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#3DA88D}.calendar-dot.plan{background:#E7A35A}.calendar-dot.workout{background:#74AFCE}.calendar-dot.done{background:#36AA86}
+.calendar-legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:14px 0 0}.calendar-legend span{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.calendar-day-heading h2{font-size:18px;color:var(--text);margin:3px 0}.calendar-day-heading .ghost-btn{font-size:11px;padding:9px 11px}
+.calendar-section-heading{margin:18px 0 9px}.calendar-section-heading h3{font-size:13px;color:var(--text);margin:0}.calendar-section-heading>span{font-size:11px;color:var(--muted)}
+.calendar-day-list{display:grid;gap:7px}.calendar-routine-row{display:flex;gap:11px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.calendar-routine-mark{flex:0 0 21px;width:21px;font-size:18px;color:var(--muted);text-align:center}.calendar-routine-mark.done{color:var(--accent)}
+.calendar-routine-info{display:flex;flex-direction:column;gap:3px}.calendar-routine-info strong{color:var(--text);font-size:12px}.calendar-routine-info small{color:var(--muted);font-size:11px}
+.calendar-empty{background:var(--surface-2)}.calendar-weekly-details{margin-top:16px}.calendar-weekly-details>summary{font-size:13px;font-weight:800;cursor:pointer}
+@media(max-width:680px){.plan-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-plan-row{flex-direction:column;align-items:stretch}.personal-plan-actions{justify-content:flex-start}}
+@media(max-width:430px){.plan-quick-card{padding:14px;margin-top:17px}.plan-quick-head h2{font-size:15px}.plan-quick-head p{font-size:10px}.plan-quick-form .primary-btn{padding:9px;min-width:66px}.calendar-card{padding:15px 10px}.calendar-weekdays,.calendar-grid{gap:4px}.calendar-day{min-height:55px;padding:7px 1px;border-radius:8px}.calendar-day-number{font-size:12px}.calendar-day-card{padding:16px 13px}.bottom-nav button{font-size:10px}}
+html[data-theme="dark"] .plan-quick-card,html[data-theme="dark"] .personal-plan-row{background:#20313B;border-color:#40545E}
+html[data-theme="dark"] .plan-preview-item,html[data-theme="dark"] .calendar-routine-row,html[data-theme="dark"] .calendar-empty{background:#2A3E46;border-color:#455E67}
+html[data-theme="dark"] .plan-quick-head h2,html[data-theme="dark"] .plan-editor-heading h2,html[data-theme="dark"] .plan-list-heading h2,html[data-theme="dark"] .calendar-toolbar h2,html[data-theme="dark"] .calendar-day-heading h2,html[data-theme="dark"] .calendar-section-heading h3,html[data-theme="dark"] .calendar-routine-info strong{color:#EDF5F5}
+html[data-theme="dark"] .plan-quick-form input,html[data-theme="dark"] .plan-field input,html[data-theme="dark"] .plan-field select,html[data-theme="dark"] .plan-field textarea,html[data-theme="dark"] .plan-filter,html[data-theme="dark"] .plan-status-select{background:#182931;color:#EAF4F5;border-color:#4A606A}
+html[data-theme="dark"] .plan-preview-item{color:#EDF5F5}html[data-theme="dark"] .plan-quick-head p,html[data-theme="dark"] .plan-inline-count,html[data-theme="dark"] .plan-preview-caption{color:#B9CBD0}
+html[data-theme="dark"] .plan-inline-count{background:#2C414B;border-color:#465E65}
+html[data-theme="dark"] .calendar-day{background:#2B414A;color:#EDF5F5}
+html[data-theme="dark"] .calendar-day.outside{background:#20313B}
+html[data-theme="dark"] .calendar-day.selected{background:#579D84;color:#0D2D24;border-color:#91D6BB}
+html[data-theme="dark"] .calendar-arrow,html[data-theme="dark"] .plan-edit-btn,html[data-theme="dark"] .plan-delete-btn{background:#2A414A;border-color:#49616B;color:#E6F1F1}
+html[data-theme="dark"] .plan-delete-btn{color:#F5B6A5}
+html[data-theme="dark"] .plan-quick-form input::placeholder,html[data-theme="dark"] .plan-field input::placeholder,html[data-theme="dark"] .plan-field textarea::placeholder{color:#B8C8CF}
+html[data-theme="dark"] .calendar-routine-mark.done{color:#A9E9C9}
+html[data-theme="dark"] .plan-quick-card .plan-text-link,html[data-theme="dark"] .calendar-day-card .plan-text-link{color:#A4E8CC}
