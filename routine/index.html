@@ -13,9 +13,9 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=10">
+<link rel="stylesheet" href="./styles.css?v=11">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
-<script defer src="./app.js?v=9"></script>
+<script defer src="./app.js?v=10"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -36,6 +36,20 @@
   <section class="overview" aria-label="오늘의 진도">
     <div class="ring" id="progressRing"><div><strong id="progressPercent">0%</strong><span>오늘의 달성률</span></div></div>
     <div class="overview-details"><span class="tag">오늘의 한 걸음</span><h2 id="progressTitle">어제보다 한 가지 더</h2><p id="progressText">오늘의 목표를 하나씩 체크해 봐.</p><div class="mini-progress"><span id="progressBar"></span></div><p id="progressRatio">0 / 4 완료</p></div>
+  </section>
+
+  <section class="plan-quick-card" aria-labelledby="quickPlanHeading">
+    <div class="plan-quick-head">
+      <div><span class="plan-overline">MY PERSONAL PLANS</span><h2 id="quickPlanHeading">나의 계획 <span id="quickPlanCount" class="plan-inline-count">0</span></h2><p>루틴과 별개로, 끝낼 때까지 챙길 일들</p></div>
+      <button class="plan-text-link" type="button" id="openPlans">전체 보기 <span aria-hidden="true">↗</span></button>
+    </div>
+    <form id="quickPlanForm" class="plan-quick-form">
+      <label class="sr-only" for="quickPlanTitle">추가할 계획 이름</label>
+      <input id="quickPlanTitle" type="text" maxlength="100" required placeholder="예: 블로그 글 작성하기" autocomplete="off">
+      <button type="submit" class="primary-btn" aria-label="새 계획 추가">+ 추가</button>
+    </form>
+    <div id="quickPlanPreview" class="plan-preview-list" aria-live="polite"></div>
+    <p id="quickPlanFeedback" class="plan-feedback" role="status" aria-live="polite"></p>
   </section>
   <div class="section-heading"><h2>오늘의 루틴</h2><span id="scheduleTag">계획 확인 중</span></div>
   <div class="routine-tile-area">
@@ -151,6 +165,34 @@
   </section>
   <p class="save-status" id="saveStatus" role="status" aria-live="polite">이 기기에 자동 저장됩니다.</p>
 </section>
+
+<section class="view hidden" id="view-plans" aria-labelledby="plansHeading">
+  <p class="eyebrow">MY PERSONAL PLANNER</p><h1 id="plansHeading">나의 계획</h1>
+  <p class="muted">매일 반복되는 루틴 말고, 내가 이루고 싶은 일을 계획하고 끝까지 관리해.</p>
+  <section class="insight-card plan-editor-card" aria-labelledby="planFormHeading">
+    <div class="plan-editor-heading"><h2 id="planFormHeading">새 계획 추가</h2><span class="plan-inline-count">언제든 수정 가능</span></div>
+    <form id="planForm" class="plan-form">
+      <label class="plan-field">할 일 이름 <span>필수</span><input id="planTitle" type="text" maxlength="100" required placeholder="예: 발로란트 홈페이지 제작하기" autocomplete="off"></label>
+      <label class="plan-field">메모 <span>선택</span><textarea id="planNote" maxlength="500" rows="2" placeholder="세부 내용이나 진행할 단계 기록"></textarea></label>
+      <div class="plan-form-grid">
+        <label class="plan-field">목표 날짜 <span>선택</span><input id="planDue" type="date"></label>
+        <label class="plan-field">분류 <span>선택</span><select id="planCategory"><option value="project">프로젝트</option><option value="content">콘텐츠</option><option value="study">공부</option><option value="personal">개인 생활</option><option value="other">기타</option></select></label>
+      </div>
+      <div class="plan-form-actions">
+        <button class="primary-btn" id="planSubmit" type="submit">+ 계획 추가</button>
+        <button class="ghost-btn hidden" id="planCancelEdit" type="button">수정 취소</button>
+      </div>
+      <p class="plan-feedback" id="planFormFeedback" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <div class="plan-list-heading">
+    <div><h2>계획 목록</h2><p id="planStats" class="muted">등록한 계획이 아직 없어.</p></div>
+    <label class="sr-only" for="planFilter">계획 상태 필터</label>
+    <select id="planFilter" class="plan-filter"><option value="active">진행 중</option><option value="all">전체</option><option value="done">완료</option></select>
+  </div>
+  <div class="plan-list" id="planList"></div>
+  <p class="tiny-note plan-safe-note">계획은 날짜를 이동해도 계속 보여. 목표 날짜가 없어도 등록할 수 있고, JSON 백업과 로그인한 계정의 기존 동기화에 함께 포함돼.</p>
+</section>
 <section class="view hidden" id="view-week" aria-labelledby="weekHeading">
   <p class="eyebrow">WEEKLY ROUTINE</p><h1 id="weekHeading">이번 주의 흐름</h1><p class="muted">완벽한 일주일보다 돌아올 수 있는 일주일.</p>
   <div class="week-switch"><button id="prevWeek" aria-label="이전 주">‹</button><strong id="weekRange">이번 주</strong><button id="nextWeek" aria-label="다음 주">›</button></div>
@@ -198,7 +240,7 @@
   <div class="insight-card"><h2>정보</h2><p>루틴온 MVP 1.0 · 생활 기록 전용 PWA</p><p class="tiny-note">이 앱은 기존 Study Planner 학습 데이터를 읽거나 수정하지 않아. 인바디를 포함한 기록은 우선 이 기기에 저장되고, 계정 연결 시 개인 Supabase 계정으로 동기화돼. JSON 백업에는 체형 기록도 포함되니 안전하게 보관해. 비밀번호·회사 내부 자료는 입력하지 마.</p></div>
 </section>
 </main>
-<nav class="bottom-nav" aria-label="주 메뉴"><button data-view="today" class="active"><span>◉</span>오늘</button><button data-view="week"><span>▦</span>주간</button><button data-view="stats"><span>▥</span>통계</button><button data-view="settings"><span>⚙</span>설정</button></nav>
+<nav class="bottom-nav" aria-label="주 메뉴"><button data-view="today" class="active"><span>◉</span>오늘</button><button data-view="plans"><span>☑</span>계획</button><button data-view="week"><span>▦</span>주간</button><button data-view="stats"><span>▥</span>통계</button><button data-view="settings"><span>⚙</span>설정</button></nav>
 </div>
 </body>
 </html>
