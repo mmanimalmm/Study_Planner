@@ -590,11 +590,11 @@ function setupPlanner(){
   $('planFilter').addEventListener('change',renderPlanList);
   $('prevMonth').onclick=()=>{
     const d=fromKey(calendarMonth+'-01');d.setMonth(d.getMonth()-1);
-    calendarMonth=dateKey(d).slice(0,7);renderCalendar();
+    calendarMonth=dateKey(d).slice(0,7);selected=calendarMonth+'-01';weekBase=selected;renderCalendar();renderWeek();
   };
   $('nextMonth').onclick=()=>{
     const d=fromKey(calendarMonth+'-01');d.setMonth(d.getMonth()+1);
-    calendarMonth=dateKey(d).slice(0,7);renderCalendar();
+    calendarMonth=dateKey(d).slice(0,7);selected=calendarMonth+'-01';weekBase=selected;renderCalendar();renderWeek();
   };
   $('calendarToToday').onclick=()=>{weekBase=selected;show('today')};
   $('calendarAddPlan').onclick=()=>{
